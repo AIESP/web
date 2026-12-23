@@ -1,5 +1,7 @@
 import {accessoryEvidence,accessorySubject} from '../accessory-evidence.js';
 import {courseEvidence} from '../playground/course-evidence.js';
+import {confirmedLap} from '../playground/lap-result.js';
+import {taskFocus} from './tool-discovery.js';
 
 // Status is about the measured check, independently of whether dispatch
 // succeeded. Restored receipts use this same path without rerunning inputs.
@@ -14,6 +16,15 @@ export function checkEvidence(result,tr){
 }
 
 export function recordCheck(operation,result,info){
+  // A successful dispatch, a status query or a pass from an earlier run
+  // must never establish that this task drove the requested route.
+  if(result.ok&&result.stage==='executed'){
+    const v=result.value;
+    if(result.name==='playground_lap_run'&&confirmedLap(v))operation.verifiedDrive=v.scenarioId;
+    if(result.name==='playground_lap_status'&&confirmedLap(v))operation.verifiedHistory=v.scenarioId;
+    if(result.name==='playground_lap_stop'&&v?.requested===true&&v.stopped===true&&
+      v.wheelStopConfirmed===true&&v.simulationPaused===true)operation.verifiedStop=true;
+  }
   if(result.name!=='accessory_test'&&result.name!=='playground_trial_finish')return;
   const stats=operation.checks??={passed:0,failed:0,recorded:0,unverified:0};
   if(!result.ok||!info||info.status==='interrupted')stats.unverified++;
@@ -33,6 +44,19 @@ export function recordCheck(operation,result,info){
 export function reviewChecks(operation,output,tr){
   const summary=checkSummary(operation.checks,tr);
   if(summary?.warning||!output)return summary;
+  const focus=taskFocus(operation.prompt);
+  if(focus.lap){
+    const claimsPass=/(?:测试|联测|路测|各项|全部|五项|[1-5] 项|发[夹卡]弯|[sＳ] 弯|项目|路线|本次|本轮|跑一圈|已)(?:均|全部|都|已|成功)*通过(?!时|后|才)|\b(?:passed|completed successfully)\b/i.test(output);
+    const verified=focus.driveRequested?operation.verifiedDrive:operation.verifiedHistory;
+    if((focus.driveRequested||claimsPass)&&(!verified||focus.routeId&&verified!==focus.routeId))
+      return {warning:true,label:tr('本次路线测试未验证通过','Driving test not verified'),
+        message:tr('未取得所请求路线的完整通过记录。请核对上方实测结果和停车状态。',
+          'No complete pass was verified for the requested route. Check the measurements and stop status above.')};
+    if(focus.stopOnly&&!operation.verifiedStop)
+      return {warning:true,label:tr('未确认停车','Stop unconfirmed'),
+        message:tr('请查看本次停车回执，核对是否有正在运行的测试以及车辆是否停稳。',
+          'Check the stop receipt for an active test and confirmation that the wheels stopped.')};
+  }
   const press=/按下(?:一次|一下)?(?:外接|外置|配件)(?:按[钮键]|按钮开关)|\bpress (?:the )?external button\b/i;
   const passed=/(?:按[钮键]|配件)(?:的)?(?:测试|检查|验证)\s*(?:已(?:经)?)?\s*(?:通过|成功)(?!后|时|才)|\b(?:button|accessory) (?:test|check) (?:passed|succeeded)\b/i;
   if(!operation.pressVerified&&press.test(operation.prompt)&&passed.test(output)){

@@ -304,7 +304,7 @@ test('stopping an agent lap targets its own request, waits for braking and skips
   }};
   const agent=await createAgentSession({...fixture,provider,wasmBytes,onEvent:event=>events.push(event)});
   try{
-    const running=agent.run('Drive one lap.');
+    const running=agent.run('Drive one lap in a circle.');
     await started;
     const stopped=agent.cancel('user'),duplicate=agent.cancel('user');
     assert.deepEqual(calls.map(c=>c.name),tools);
@@ -889,7 +889,7 @@ test('a model cannot substitute another drive or repeat a hairpin across pause a
   const open=()=>createAgentSession({...fixture,provider,wasmBytes,toolDiscovery:true,onEvent:e=>events.push(e)});
   let session=await open();
   try{
-    const first=await session.run('让 Stackoma 跑个发卡弯，检查结果',workbenchUsageOptions({pauseEveryTokens:16000}));
+    const first=await session.run('让 Stackoma 跑个平地发卡弯，检查结果',workbenchUsageOptions({pauseEveryTokens:16000}));
     assert.equal(first.status,'paused');
     assert.deepEqual(fixture.executions,[[status,'hairpin-turn'],[run,'hairpin-turn']]);
     const checkpoint=first.checkpoint;
@@ -905,17 +905,20 @@ test('a model cannot substitute another drive or repeat a hairpin across pause a
   }finally{session.dispose();}
 });
 
-test('readiness, previews, mountain roads and a stop request do not authorize a proposed hairpin run',async()=>{
+test('readiness, previews and stop requests exclude drive tools even without discovery',async()=>{
   for(const prompt of ['能跑发卡弯吗，先别开车','只预览一下发夹弯','看看盘山公路发卡弯','停车','只检查发卡弯的准备条件',
     '上次跑发卡弯用时多少？','Preview the hairpin test','Show me the hairpin test results']){
     const fixture=host(),name='playground_lap_run';
-    fixture.registry.list=()=>[{name,inputSchema:{type:'object'},mutates:true}];
-    const provider={complete:async({turn})=>turn===1?{toolCalls:[{id:'drive',name,arguments:{scenarioId:'hairpin-turn'}}]}:{text:'No drive.'}};
+    fixture.registry.list=()=>[{name,inputSchema:{type:'object'},mutates:true},{name:'playground_lap_status',inputSchema:{type:'object'}}];
+    const provider={complete:async({tools})=>{
+      assert(!tools.some(tool=>tool.name===name),prompt);
+      return {toolCalls:[{id:'drive',name,arguments:{scenarioId:'hairpin'}}]};
+    }};
     const agent=await createAgentSession({...fixture,provider,wasmBytes});
     try{
       const value=await agent.run(prompt);
       assert.equal(fixture.executions.length,0,prompt);
-      assert.equal(value.toolReceipts[0].result.error.code,'DRIVE_NOT_REQUESTED',prompt);
+      assert.equal(value.error?.code,'UNKNOWN_TOOL_CALL',prompt);
     }finally{agent.dispose();}
   }
 });
@@ -936,7 +939,7 @@ test('a starting pad request cannot switch to a different area or expose run thr
   }};
   const agent=await createAgentSession({...fixture,provider,wasmBytes,toolDiscovery:true,onEvent:e=>events.push(e)});
   try{
-    const task=await agent.run('先设定起点为发卡弯，切换到雨夜湿路，不要启动。');
+    const task=await agent.run('先设定起点为平地发卡弯，切换到雨夜湿路，不要启动。');
     assert.equal(task.status,'completed');
     assert.deepEqual(calls,[[configure,ground]]);
     assert(events.some(e=>e.type==='tool_result'&&e.result.error?.code==='WRONG_START_AREA'));

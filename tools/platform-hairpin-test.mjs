@@ -161,8 +161,8 @@ test('a failed pre-arm load cannot be reported as a project change or circle res
   try{
     assert.equal(driver.status(course.id).plannedOnStart.scenarioId,course.id);
     assert.equal(driver.status().plannedOnStart.scenarioId,'circle-lap');
-    assert.throws(()=>driver.status('hairpin'),/Unknown guided route/);
-    assert.throws(()=>driver.run({scenarioId:'hairpin'}),/Unknown guided route/);
+    assert.throws(()=>driver.status('mountain-hairpin-meeting'),/Unknown guided route/);
+    assert.throws(()=>driver.run({scenarioId:'mountain-hairpin-meeting'}),/Unknown guided route/);
     const invoke=async(name,args)=>{
       assert.equal(name,'playground_lap_run');assert.equal(args.scenarioId,course.id);
       return driver.run({...args,signal:new AbortController().signal,check(){},async start(){},async pause(){}});
@@ -174,16 +174,16 @@ test('a failed pre-arm load cannot be reported as a project change or circle res
   }finally{driver.dispose();}
 });
 
-test('hairpin intent, preview and readiness remain separate from the circle and mountain road',()=>{
+test('mountain hairpins are the default while flat practice, preview and readiness stay distinct',()=>{
   const tools=['playground_lap_run','playground_lap_stop','playground_lap_status','playground_course','playground_view']
     .map(name=>({name,inputSchema:{type:'object'}}));
   for(const prompt of ['帮 Stackoma 跑个发卡弯','让小车试跑发夹弯并截图','来个发卡弯','试试发卡弯','Drive the robot around a hairpin',
     'Run a hairpin test and show me the results','跑发卡弯，读回分段成绩','再跑一次发卡弯并和上次对比']){
     const discovery=createToolDiscovery(tools,{prompt}),focus=taskFocus(prompt);
     assert(focus.lap&&focus.driveRequested&&!focus.ready&&!focus.previewOnly,prompt);
-    assert.equal(focus.routeId,course.id);
+    assert.equal(focus.routeId,'hairpin');
     assert(discovery.snapshot().enabledNames.includes('playground_lap_run'));
-    assert.match(taskInstructions(prompt,discovery,false),/"scenarioId":"hairpin-turn"/);
+    assert.match(taskInstructions(prompt,discovery,false),/"scenarioId":"hairpin"/);
   }
   for(const prompt of ['只预览发卡弯','仅看发夹弯','show the hairpin on the map','只看一下山路发夹弯',
     'Preview the hairpin test','Show me the hairpin test','查看发卡弯测试']){
@@ -203,19 +203,22 @@ test('hairpin intent, preview and readiness remain separate from the circle and 
     assert.deepEqual(createToolDiscovery(tools,{prompt}).snapshot().enabledNames,['playground_lap_status']);
   }
   assert(!taskFocus('山路发夹弯对向会车').lap);
-  assert(!taskFocus('盘山公路发卡弯').lap);
-  assert.equal(taskFocus('跑一圈').routeId,'circle-lap');
+  assert.equal(taskFocus('盘山公路发卡弯').routeId,'hairpin');
+  assert.equal(taskFocus('跑一圈').routeId,'road-series');
+  assert.equal(taskFocus('定圆绕圈').routeId,'circle-lap');
+  assert.equal(taskFocus('跑平地发卡弯').routeId,course.id);
 });
 
 test('choosing a guided start permits configuration without authorizing a drive',()=>{
   const tools=['playground_lap_run','playground_lap_stop','playground_lap_status','playground_course','playground_view',
     'playground_presets','playground_configure','playground_status','run_start'].map(name=>({name,inputSchema:{type:'object'}}));
   for(const [prompt,id] of [
-    ['把地面试验场起点设在发卡弯测试，切换到雨夜湿路，先不要启动。','hairpin-turn'],
-    ['设置发卡弯的起点，不要启动固件','hairpin-turn'],
-    ['把定圆换成发卡弯','hairpin-turn'],
+    ['把地面试验场起点设在发卡弯测试，切换到雨夜湿路，先不要启动。','hairpin'],
+    ['设置发卡弯的起点，不要启动固件','hairpin'],
+    ['把定圆换成发卡弯','hairpin'],
+    ['把定圆换成平地发卡弯','hairpin-turn'],
     ['把起点从发卡弯换到定圆试验区','circle-lap'],
-    ['Set the start at the hairpin test. Do not drive.','hairpin-turn'],
+    ['Set the start at the hairpin test. Do not drive.','hairpin'],
     ['Switch from the hairpin to the circle pad','circle-lap'],
   ]){
     const d=createToolDiscovery(tools,{prompt}),f=taskFocus(prompt);

@@ -1,5 +1,6 @@
 // Credentials belong to this closure, never to project documents or Rust state.
 import {lapEvidence,lapModelNote} from '../playground/lap-result.js';
+import {roadScenarioIds} from '../examples/stackoma-v6/road-run-ids.js';
 import {thinkingParameters} from './thinking.js';
 import {requestDiagnostic} from './request-diagnostic.js';
 const LIMIT=2*1024*1024;
@@ -202,9 +203,14 @@ function capturedImages(messages,getImage) {
 function toolContent(message,images,chinese){
   // Some compatible local models end the turn immediately after a raw lap
   // receipt. Keep the next action with the evidence, without replaying a drive.
-  if((message.name==='playground_lap_run'||message.name==='playground_lap_status')&&!message.isError){
+  if(['playground_lap_run','playground_lap_status','playground_lap_stop'].includes(message.name)&&!message.isError){
     let lap;
     try{lap=JSON.parse(message.content)?.value;}catch{/* Preserve incomplete receipts unchanged. */}
+    const id=lap?.scenarioId??lap?.plannedOnStart?.scenarioId;
+    if(id==='road-series'||roadScenarioIds.includes(id)){
+      const note=lapModelNote(lap,chinese);
+      if(note)return message.content+'\n'+note;
+    }
     if(message.name==='playground_lap_status'&&lap?.stage==='idle'){
       const legacy=lap.block==='old-firmware'?lapEvidence(lap,(zh,en)=>chinese?zh:en).join('\n')+'\n':'';
       return message.content+'\n'+legacy+(chinese

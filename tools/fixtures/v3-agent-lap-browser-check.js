@@ -42,7 +42,7 @@ async page=>{
     await page.locator(empty?'.v3-ai-progress[data-error-code="EMPTY_MODEL_RESPONSE"]':'.v3-ai-progress[data-ai-status="completed"]').waitFor({timeout:180000});
   }
   try{
-    await run('让 StackChan 小车跑一圈，停稳后汇报圈速。');
+    await run('让 StackChan 小车在定圆区跑一圈，停稳后汇报圈速。');
     const lap=await page.evaluate(()=>aiespWorkbench.execute('playground_lap_status'));
     check(lap.passed&&lap.stopped&&lap.wheelStopConfirmed,'Car must have passed and stopped');
     check(requests.length===2,'No automatic retry or duplicate ride');
@@ -61,7 +61,7 @@ async page=>{
     check(requests.length===3&&!/绕圈已通过并停稳|lap passed and the car stopped/.test(await progress.textContent()),'Do not reuse the previous receipt on another task');
     check(await card.count()===1,'No additional drive');
     check(await results.count()===1,'No stale receipt on the next response');
-    await run('再跑个发卡弯，停稳后拍发卡弯全程照片并报告原尺寸里程。',{pauseForPhoto:true,empty:false});
+    await run('再跑个平地发卡弯，停稳后拍平地发卡弯全程照片并报告原尺寸里程。',{pauseForPhoto:true,empty:false});
     const second=await page.evaluate(()=>aiespWorkbench.execute('playground_lap_status'));
     check(requests.length===6&&second.passed&&second.trialId!==lap.trialId&&second.scenarioId==='hairpin-turn',
       'Only the requested hairpin ran');
