@@ -14,7 +14,7 @@ const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
  * onChange(view,{reason,mode}) asks the owner to render; no firmware APIs exist.
  */
 export function createViewerObserverControls({canvas,mount,cameraController,isEnabled=()=>true,onChange=()=>{},onError=()=>{},getEditMode=null,onEditModeChange=()=>{},canEdit=()=>false,
-  onModeChange=()=>{},onFit=()=>cameraController.fit(),onFront=null,tr=zh=>zh}={}) {
+  onModeChange=()=>{},onFit=()=>cameraController.fit(),onFront=null,getCourseControls=()=>null,tr=zh=>zh}={}) {
   if(!canvas?.ownerDocument||!mount?.append||!cameraController?.getView)throw new TypeError('Observer controls require a canvas, mount and camera controller.');
   const doc=canvas.ownerDocument,win=doc.defaultView;
   if(!styledDocuments.has(doc)&&doc.head){
@@ -24,15 +24,17 @@ export function createViewerObserverControls({canvas,mount,cameraController,isEn
   const element=(tag,text,className)=>{const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;};
   const toolbar=element('div',undefined,'viewer-observer-controls');toolbar.setAttribute('role','group');toolbar.setAttribute('aria-label',tr('观察相机控制','Observer camera controls'));
   const commands=element('div',undefined,'viewer-observer-commands'),pad=element('div',undefined,'viewer-observer-fly-pad');
-  const fovLabel=element('label',undefined,'viewer-observer-fov'),range=element('input'),number=element('input');
+  const fovLabel=element('div',undefined,'viewer-observer-fov'),range=element('input'),number=element('input');
   const fovId=`viewer-observer-fov-${++sequence}`;
-  range.id=fovId;fovLabel.setAttribute('for',fovId);
+  range.id=fovId;
   const fovName=tr('观察相机 FOV','Observer camera FOV');
   Object.assign(range,{type:'range',min:String(OBSERVER_FOV_MIN),max:String(OBSERVER_FOV_MAX),step:'1'});
   Object.assign(number,{type:'number',min:String(OBSERVER_FOV_MIN),max:String(OBSERVER_FOV_MAX),step:'1',inputMode:'decimal'});
   range.setAttribute('aria-label',fovName);number.setAttribute('aria-label',tr('观察视场角数值','Observer FOV value'));
   fovLabel.title=tr('仅改变观察视角，不影响设备摄像头。','Changes the observer view, independently of mounted cameras.');
-  fovLabel.append(element('span',fovName),range,number,element('span','°'));
+  const lensName=element('label','FOV');
+  lensName.setAttribute('for',fovId);
+  fovLabel.append(lensName,range,number,element('span','°'));
   const hint=element('span',undefined,'viewer-observer-hint');
   toolbar.append(commands,fovLabel,pad,hint);mount.append(toolbar);
 
@@ -49,7 +51,12 @@ export function createViewerObserverControls({canvas,mount,cameraController,isEn
     const view=cameraController.getView(),distance=Math.hypot(...view.eyeMm.map((value,axis)=>value-view.targetMm[axis]));
     return Number.isFinite(distance)&&distance>0?distance:1;
   };
-  function changed(reason) {sync();onChange(cameraController.getView(),{reason,mode:free?'free':'orbit'});}
+  // The course already has its own metre-based navigator. Share these controls
+  // without installing another pointer/keyboard router on the same canvas.
+  function changed(reason) {
+    sync();
+    if(!getCourseControls())onChange(cameraController.getView(),{reason,mode:free?'free':'orbit'});
+  }
   function act(reason,work) {
     if(!enabled())return false;
     try{
@@ -62,27 +69,43 @@ export function createViewerObserverControls({canvas,mount,cameraController,isEn
     const node=element('button',title);node.type='button';node.title=aria;node.setAttribute('aria-label',aria);
     listen(node,'click',event=>{event.preventDefault();action();});group.append(node);return node;
   }
-  const orbitButton=button(tr(getEditMode?'观察':'环绕',getEditMode?'Observe':'Orbit'),()=>{if(getEditMode)onEditModeChange('observe');setMode('orbit');});
-  const moveButton=getEditMode?button(tr('移动部件','Move part'),()=>{onEditModeChange('move');setMode('orbit');}):null;
-  const rotateButton=getEditMode?button(tr('旋转部件','Rotate part'),()=>{onEditModeChange('rotate');setMode('orbit');}):null;
-  const freeButton=button(tr('自由飞行','Free flight'),()=>setMode('free'));
-  const frontButton=button(tr('正面','Front'),()=>act('front',onFront));frontButton.hidden=!onFront;
-  button(tr('适应','Fit'),()=>act('fit',onFit));
-  const step=action=>act('move',()=>cameraController.move({...directions[action],distanceMm:viewDistance()*.07}));
-  const zoom=closer=>act(closer?'zoom-in':'zoom-out',()=>free?cameraController.move({forward:closer?1:-1,distanceMm:viewDistance()*.12}):cameraController.dolly(closer ? .8 : 1.25));
-  button('−',()=>zoom(false),commands,tr('缩小观察画面','Zoom out observer'));
-  button('+',()=>zoom(true),commands,tr('放大观察画面','Zoom in observer'));
+  const chooseMode=(editMode,mode)=>{
+    if(getEditMode&&!getCourseControls())onEditModeChange(editMode);
+    setMode(mode);
+  };
+  const orbitButton=button(tr(getEditMode?'观察':'环绕',getEditMode?'Observe':'Orbit'),()=>chooseMode('observe','orbit'));
+  const moveButton=getEditMode?button(tr('移动部件','Move part'),()=>chooseMode('move','orbit')):null;
+  const rotateButton=getEditMode?button(tr('旋转部件','Rotate part'),()=>chooseMode('rotate','orbit')):null;
+  const freeButton=button(tr('自由飞行','Free flight'),()=>setMode(free?'orbit':'free'));
+  const frontButton=button(tr('正面','Front'),()=>act('front',onFront));
+  const fitButton=button(tr('适应','Fit'),()=>act('fit',getCourseControls()?.fit??onFit));
+  const step=action=>act('move',()=>{
+    const course=getCourseControls();
+    return course?course.move(action):cameraController.move({...directions[action],distanceMm:viewDistance()*.07});
+  });
+  const zoom=closer=>act(closer?'zoom-in':'zoom-out',()=>{
+    const course=getCourseControls(),factor=closer?.8:1.25;
+    if(course)return course.zoom(factor);
+    return free?cameraController.move({forward:closer?1:-1,distanceMm:viewDistance()*.12}):cameraController.dolly(factor);
+  });
+  const zoomOut=button('−',()=>zoom(false),commands,tr('缩小观察画面','Zoom out observer'));
+  const zoomIn=button('+',()=>zoom(true),commands,tr('放大观察画面','Zoom in observer'));
+  for(const [id,node] of Object.entries({observe:orbitButton,move:moveButton,rotate:rotateButton,fly:freeButton,front:frontButton,fit:fitButton,out:zoomOut,in:zoomIn})){
+    if(node)node.dataset.viewAction=id;
+  }
   for(const [action,zh,en] of [['forward','前','Forward'],['backward','后','Backward'],['left','左','Left'],['right','右','Right'],['up','上升','Ascend'],['down','下降','Descend']])button(tr(zh,en),()=>step(action),pad);
+  const readFov=()=>getCourseControls()?.fov??cameraController.getView().fov;
+  const applyFov=value=>act('fov',()=> (getCourseControls()??cameraController).setFov(value));
   const paintFov=()=>{
-    const value=cameraController.getView().fov;
+    const value=readFov();
     range.value=String(value);range.setAttribute('aria-valuetext',`${value}°`);
     if(doc.activeElement!==number)number.value=String(value);
   };
-  listen(range,'input',()=>act('fov',()=>cameraController.setFov(range.valueAsNumber)));
+  listen(range,'input',()=>applyFov(range.valueAsNumber));
   const applyNumber=()=>{
     const value=number.valueAsNumber;
-    if(!Number.isFinite(value)){number.value=String(cameraController.getView().fov);return;}
-    act('fov',()=>cameraController.setFov(value));number.value=String(cameraController.getView().fov);
+    if(Number.isFinite(value))applyFov(clamp(value,OBSERVER_FOV_MIN,OBSERVER_FOV_MAX));
+    number.value=String(readFov());
   };
   listen(number,'change',applyNumber);
   listen(number,'keydown',event=>{if(event.key==='Enter'){event.preventDefault();applyNumber();}});
@@ -183,20 +206,31 @@ export function createViewerObserverControls({canvas,mount,cameraController,isEn
     if(disposed)return false;
     // Hiding this sibling changes the observed canvas height. When a background
     // tab is resized, suspend its input without changing the layout inside RO.
-    const visible=available(),allowed=visible&&!doc.hidden,view=cameraController.getView();
+    const course=getCourseControls();
+    const visible=available(),allowed=visible&&!doc.hidden,view=course??cameraController.getView();
+    frontButton.hidden=!onFront||!!course;
+    toolbar.dataset.viewSpace=course?'scene':'assembly';
     if(view.context!==lastContext){release();lastContext=view.context;}
     free=view.mode==='free';toolbar.hidden=!visible;
     for(const control of [...commands.children,...pad.children,range,number])control.disabled=!allowed;
-    const editMode=getEditMode?.()||'observe';
+    const editMode=course?'observe':getEditMode?.()||'observe';
     orbitButton.setAttribute('aria-pressed',String(!free&&editMode==='observe'));freeButton.setAttribute('aria-pressed',String(free));
-    for(const [control,mode]of [[moveButton,'move'],[rotateButton,'rotate']])if(control){control.disabled=!allowed||!canEdit();control.title=canEdit()?tr('仅修改选中的部件；按 Esc 返回观察。','Edits the selected part. Esc returns to observation.'):tr('先在模型或三维视图中选中可编辑的部件。','Select an editable part in the model list or 3D view first.');control.setAttribute('aria-pressed',String(!free&&editMode===mode));}
+    const editable=!!getEditMode&&!course&&canEdit();
+    for(const [control,mode]of [[moveButton,'move'],[rotateButton,'rotate']])if(control){
+      control.hidden=!!course;
+      control.disabled=!allowed||!editable;
+      control.title=editable?tr('仅修改选中的部件，按 Esc 返回观察。','Edit the selected part. Esc returns to observation.'):
+        tr('先在模型或三维视图中选中可编辑的部件。','Select an editable part in the model list or 3D view first.');
+      control.setAttribute('aria-pressed',String(!free&&editMode===mode));
+    }
     pad.hidden=!free;paintFov();
     hint.textContent=free?tr('拖动转头 · WASD 移动 · Q/E 升降 · Shift 加速 · 滚轮前后 · Esc 返回环绕',
       'Drag to look · WASD move · Q/E rise/lower · Shift faster · Scroll to move · Esc orbit'):
+      course?tr('拖动观察 · 右键平移 · 滚轮缩放','Drag to observe · Right drag to pan · Scroll to zoom'):
       editMode==='move'?tr('拖动选中的部件移动 · Alt 拖动观察 · Esc 返回观察','Drag the selected part to move · Alt drag to orbit · Esc observe'):
       editMode==='rotate'?tr('拖动三轴旋转环 · Shift 精细吸附 · Esc 返回观察','Drag an axis ring · Shift for fine snapping · Esc observe'):
       tr('拖动观察 · 点击选择部件 · 右键平移 · 滚轮缩放','Drag to observe · Click to select a part · Right drag to pan · Scroll to zoom');
-    const active=free&&allowed?'free':'orbit';
+    const active=free&&allowed&&!course?'free':'orbit';
     if(lastMode!==active){lastMode=active;try{onModeChange(active);}catch(error){report(error);}}
     if(active==='free')attach();else detach();
     return true;
@@ -204,6 +238,8 @@ export function createViewerObserverControls({canvas,mount,cameraController,isEn
   function setMode(value) {
     if(disposed||(value!=='free'&&value!=='orbit')||(value==='free'&&!enabled()))return false;
     release();
+    const course=getCourseControls();
+    if(course)return act('mode',()=>course.setMode(value));
     const view=cameraController.getView();
     if(view.mode!==value&&!cameraController.setView({...view,mode:value}))return false;
     sync();onChange(cameraController.getView(),{reason:'mode',mode:value});

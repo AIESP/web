@@ -177,7 +177,10 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
     lap.reset();
     bar.hidden = radio.hidden = !valid;
     lapUI?.refresh(value);
-    workbench.playground?.setTestPicker?.(valid&&lapUI?lapUI.focusTest:null);
+    workbench.playground?.setTestPicker?.(valid&&lapUI?scenarioId=>{
+      lapUI.clear();
+      return lapUI.focusTest(scenarioId);
+    }:null);
     const next = valid ? value.projectId : null;
     if (next === visibleProject) return;
     cancel();

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { MessageChannel, Worker } from 'node:worker_threads';
 import { runInNewContext } from 'node:vm';
 import { applyExperiments, HW } from '../web/wasm/experiments.mjs';
-import { createPacing } from '../web/wasm/pacing.mjs';
+import { createPacing, createLinkPacing, LINK_INTERVAL_MS } from '../web/wasm/pacing.mjs';
 
 const source = (await readFile(new URL('../web/wasm/worker.js', import.meta.url), 'utf8')).replace(/^import .*;\n/gm, '');
 async function harness(cost = 0, additions = [], experiments = [], overrides = {}, init = { frameAck: true }) {
@@ -36,7 +36,7 @@ async function harness(cost = 0, additions = [], experiments = [], overrides = {
     esp32sim_out_kind: () => 2, esp32sim_out_ptr: () => 0, esp32sim_out_len: () => 2,
   };
   const context = {
-    applyExperiments, createPacing, createJitHost: () => ({ imports: {} }), TextEncoder, TextDecoder, MessageChannel: Channel, ArrayBuffer,
+    applyExperiments, createPacing, createLinkPacing, LINK_INTERVAL_MS, createJitHost: () => ({ imports: {} }), TextEncoder, TextDecoder, MessageChannel: Channel, ArrayBuffer,
     performance: { now: () => wall, timeOrigin: 0 }, Date, postMessage: m => messages.push(m),
     WebAssembly: { instantiate: async () => ({ instance: { exports: wasm } }) },
     setTimeout: (callback, delay) => timers.push({ callback, delay }),
@@ -158,7 +158,7 @@ for (const cost of [0, 1 / 24_000_000]) {
   const script = `
     import {parentPort, workerData, MessageChannel} from 'node:worker_threads';
     import {runInNewContext} from 'node:vm';
-    const {createPacing} = await import(workerData.pacing);
+    const {createPacing, createLinkPacing, LINK_INTERVAL_MS} = await import(workerData.pacing);
     let cycles = 0, first = true;
     const sleeper = new Int32Array(new SharedArrayBuffer(4));
     const wasm = {
@@ -170,7 +170,7 @@ for (const cost of [0, 1 / 24_000_000]) {
         if(first){first=false;parentPort.postMessage({firstSlice:true});} return 0;
       }, esp32sim_out_take:()=>0,
     };
-    const context = {createPacing,createJitHost:()=>({imports:{}}),applyExperiments(){},
+    const context = {createPacing, createLinkPacing, LINK_INTERVAL_MS,createJitHost:()=>({imports:{}}),applyExperiments(){},
       TextEncoder,TextDecoder,MessageChannel,performance,Date,setTimeout,
       postMessage:m=>parentPort.postMessage(m),
       WebAssembly:{instantiate:async()=>({instance:{exports:wasm}})}};

@@ -8,7 +8,7 @@ import {createDefaultScene} from '../web/platform/catalog.js';
 import {parseMotorSnapshot,STAMPFLY_MOTORS} from '../web/platform/motor-state.js';
 import {createMotorRotors,applyMotorValues} from '../web/platform/motor-view.js';
 import {createManufacturerModel} from '../web/platform/manufacturer-model.js';
-import {createPacing} from '../web/wasm/pacing.mjs';
+import {createPacing,createLinkPacing,LINK_INTERVAL_MS} from '../web/wasm/pacing.mjs';
 import {applyExperiments} from '../web/wasm/experiments.mjs';
 
 const publicCatalog=Object.fromEntries(await Promise.all(['products','accessories','firmwares'].map(async name=>[name,JSON.parse(await readFile(new URL(`../web/platform/catalog/${name}.json`,import.meta.url))).items])));
@@ -109,7 +109,7 @@ test('worker observes both StampFly boards at cold publication points without qu
  const wasm={memory,esp32sim_alloc:()=>128,esp32sim_free(){},esp32sim_new:()=>1,esp32sim_delete(){},esp32sim_set_jit(){},esp32sim_boot:()=>0,
   esp32sim_cycles:()=>cycles,esp32sim_insns:()=>cycles,esp32sim_cpu_hz:()=>240e6,esp32sim_out_take:()=>0,esp32sim_run(_e,n){cycles+=n;return 0;},
   esp32sim_motion_snapshot(_e,p){calls++;const bytes=encoder.encode(raw);new Uint8Array(memory.buffer).set(bytes,p);return bytes.length;}};
- const context={TextEncoder,TextDecoder,ArrayBuffer,createPacing,applyExperiments,createJitHost:()=>({imports:{}}),performance:{now:()=>wall,timeOrigin:0},Date,postMessage:m=>messages.push(m),setTimeout:(callback,delay)=>timers.push({callback,delay}),WebAssembly:{instantiate:async()=>({instance:{exports:wasm}})}};
+ const context={TextEncoder,TextDecoder,ArrayBuffer,createPacing,createLinkPacing,LINK_INTERVAL_MS,applyExperiments,createJitHost:()=>({imports:{}}),performance:{now:()=>wall,timeOrigin:0},Date,postMessage:m=>messages.push(m),setTimeout:(callback,delay)=>timers.push({callback,delay}),WebAssembly:{instantiate:async()=>({instance:{exports:wasm}})}};
  runInNewContext(source,context);const send=data=>context.onmessage({data});await send({op:'init'});
  for(const board of ['stampfly','stampfly-v11']){await send({op:'create',board});await send({op:'start'});await send({op:'stop'});assert.ok(messages.some(m=>m.text?.includes('stampfly-motors')));}
  const previous=calls;await send({op:'create',board:'stamps3'});await send({op:'start'});await send({op:'stop'});assert.equal(calls,previous);

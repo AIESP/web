@@ -32,7 +32,7 @@ export function createPlaygroundCameras({document,sceneView,state,vehiclePose,ru
     if (value.cameraId==='free') {
       const pose=sceneView.getPlaygroundViewPose();
       if (!pose) throw failure('SENSOR_MOUNT_UNAVAILABLE','Open the scene view before capturing from it.');
-      return {...value,pose:{positionM:pose.positionM,rotation:orientation(pose)},fovDeg:55};
+      return {...value,pose:{positionM:pose.positionM,rotation:orientation(pose)},fovDeg:sceneView.getPlaygroundPresentation?.().observerFovDeg??55};
     }
     return {...value,body:state.body};
   }

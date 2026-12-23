@@ -187,3 +187,43 @@ test('page error locations keep local source positions only, without project pat
   assert.deepEqual(pageScriptLocations(opaqueError,{filename:'not a URL',lineno:1},base),[]);
   assert.deepEqual(pageScriptLocations(null,undefined,base),[]);
 });
+
+test('one observer strip delegates the course in metres without moving the assembly or double capturing flight',async t=>{
+  let active=false;
+  const received=[], course={
+    context:'course',mode:'orbit',fov:46,
+    setFov(value){this.fov=value;},
+    setMode(mode){this.mode=mode;},
+    move(id){received.push(id);},
+    zoom(k){received.push(k);},
+    fit(){received.push('course fit');},
+  };
+  const f=fixture(250,{getEditMode:()=>'observe',canEdit:()=>true,
+    getCourseControls:()=>active?course:null,onFront:()=>received.push('front')});
+  t.after(f.dispose);
+  const action=id=>find(f.mount,node=>node.dataset.viewAction===id);
+  const slider=find(f.mount,node=>node.type==='range');
+  const initial=f.cameraController.getView();
+  fire(action('front'),'click');
+  active=true;f.controls.sync();
+  for(const key of ['move','rotate','front'])assert(action(key).hidden);
+  assert.equal(slider.value,'46');
+  slider.value='75';fire(slider,'input');
+  assert.equal(course.fov,75);
+  fire(action('in'),'click');fire(action('out'),'click');fire(action('fit'),'click');
+  fire(action('fly'),'click');
+  assert.equal(course.mode,'free');
+  assert.equal(f.controls.element.dataset.viewSpace,'scene');
+  assert.equal(fire(f.canvas,'keydown',{code:'KeyW'}).defaultPrevented,false);
+  assert.equal(fire(f.canvas,'wheel',{deltaY:1}).defaultPrevented,false);
+  fire(find(f.mount,node=>node.tagName==='BUTTON'&&node.textContent==='上升'),'click');
+  assert.deepEqual(received,['front',.8,1.25,'course fit','up']);
+  fire(action('observe'),'click');
+  assert.equal(course.mode,'orbit');
+  active=false;f.controls.sync();
+  for(const key of ['move','rotate','front'])assert(!action(key).hidden);
+  assert.equal(f.controls.element.dataset.viewSpace,'assembly');
+  assert.equal(slider.value,String(initial.fov));
+  assert.deepEqual(f.cameraController.getView(),initial);
+  assert.deepEqual(f.changes.map(row=>row.reason.reason),['front']);assert.deepEqual(f.errors,[]);
+});

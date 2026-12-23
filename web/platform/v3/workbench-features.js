@@ -389,7 +389,7 @@ export function mountWorkbenchFeatures({workbench,services,api,sceneView,getProd
     },'v3-button'));
   pane.append(targetList,selectedDetails,controllerActions,conflict);
   const viewContext=create('p',null,'v3-controller-context');
-  (workbench.mounts.stageActions ?? workbench.mounts.device).prepend(viewContext);
+  (workbench.mounts.viewportTitle ?? workbench.mounts.stageActions ?? workbench.mounts.device).append(viewContext);
   cleanups.push(()=>viewContext.remove());
   const scopeLabel=create('label',null,'v3-field');
   const scopeSelect=create('select');

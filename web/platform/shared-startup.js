@@ -1,16 +1,32 @@
 // These are explicit links to pinned templates, never to a saved project,
-// arbitrary firmware or a command supplied by a URL. Only the lap drives.
+// arbitrary firmware or a command supplied by a URL. Each drive starts fresh.
+// Keep the two original practice links stable. The on-road hairpin has its
+// own ID so bookmarks never silently trigger a different driving test.
+const drives=new Map([
+  ['stackoma-road-series','road-series'],
+  ['stackoma-mountain','hairpin'],
+  ['stackoma-s-bend','s-bend'],
+  ['stackoma-moose','double-lane-change'],
+  ['stackoma-hill-start','grade-control'],
+  ['stackoma-braking','lead-braking'],
+  ['stackoma-hairpin','hairpin-turn'],
+  ['stackoma-lap','circle-lap'],
+]);
+
+export function stackomaDemoId(scenarioId){
+  for(const [id,route] of drives)if(route===scenarioId)return id;
+  return null;
+}
+
 export function workbenchDemo(pageUrl) {
   const {hash,searchParams:params}=new URL(pageUrl);
   if(hash||params.getAll('workbench').length!==1||!['3','pro'].includes(params.get('workbench'))||
     params.getAll('demo').length!==1||[...params.keys()].some(key=>!['workbench','lang','demo','v'].includes(key)))return null;
   const id=params.get('demo');
-  switch(id){
-    case 'stackoma-hairpin':return {id,starter:'stackoma-v6',productId:'m5stack-k151',runLap:true,scenarioId:'hairpin-turn'};
-    case 'stackoma-lap':return {id,starter:'stackoma-v6',productId:'m5stack-k151',runLap:true};
-    case 'seeed-xiao-robot-kit':return {id,starter:'seeed-xiao-robot-kit',productId:'seeed-xiao-esp32s3-plus',runLap:false};
-    default:return null;
-  }
+  if(id==='seeed-xiao-robot-kit')return {id,starter:id,productId:'seeed-xiao-esp32s3-plus',runLap:false};
+  if(!drives.has(id))return null;
+  return {id,starter:'stackoma-v6',productId:'m5stack-k151',runLap:true,
+    ...(id==='stackoma-lap'?{}:{scenarioId:drives.get(id)})};
 }
 
 export function workbenchEntry(pageUrl,{demo}={}) {

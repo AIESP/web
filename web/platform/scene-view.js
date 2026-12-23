@@ -29,7 +29,7 @@ import {createViewerScaleRuler,viewerReferencePoint,measureViewerScale} from './
 import {createDeviceGroundReference} from './viewer-ground-reference.js';
 import {normalizeAssemblyPoses,normalizeAssemblyRotations,scenePointerIntent,createSceneEditGestures,dragOnCameraPlane} from './scene-edit-gestures.js';
 import {createViewerRotationGizmo} from './viewer-rotation-gizmo.js';
-import {createViewerObserverCamera,visibleObserverBounds} from './viewer-observer-camera.js';
+import {createViewerObserverCamera,visibleObserverBounds,OBSERVER_FOV_MIN,OBSERVER_FOV_MAX} from './viewer-observer-camera.js';
 import {createViewerObserverControls} from './viewer-observer-controls.js';
 import {createManualVisualSnapshot} from './viewer-manual-snapshot.js';
 
@@ -122,7 +122,8 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   let playground=null,playgroundOverview=false,playgroundFlight=false,playgroundNavigator=null,pendingCameraPick=null;
   let importedMeshPreview = false;
   let playgroundView=null;
-  let observerClarity=true;
+  const courseLensDefault=46;
+  let observerClarity=true,courseFov=courseLensDefault,courseActions=null;
   let playgroundOrbit=null;
   let rotationGizmo=null,rotationReference=null;
   orbitGroup.name='viewer-orbit';flightGroup.name='flight-pose';group.name='device-assembly';
@@ -303,12 +304,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
         else updateAssemblyClipNear(camera,displayRoot());
       }
       updatePortLabels();
-      if (playgroundRoot.visible) withPlaygroundLighting(camera,()=>renderer.render(scene,camera));
-      else renderModelDraft(()=>renderer.render(scene,camera));
-      // Direct observer commands and saved-view restoration can change the
-      // projection after frameCamera has already measured the ruler.
-      if(observerScalePending)updateScaleRuler();
-      scaleRuler.render(renderer);
+      renderViewport();
     });
   }
   function updateRotationGizmo(){
@@ -323,7 +319,9 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   function displayRoot() {
     return importedMeshPreview ? importedMeshRoot : importedMeshRoot.children.length ? displayAssembly : group;
   }
-  function observerId(){return `${editorStage}:${importedMeshPreview?'assembly':product?.id||'none'}`;}
+  // Device and Models are two editing surfaces for the same millimetre scene.
+  // The outdoor/metre camera is never saved into this context.
+  function observerId(){return 'device:'+(importedMeshPreview?'assembly':product?.id||'none');}
   function fitObserverView({root=displayRoot(),front=false,fill,partOnly=false,orientation}={}) {
     if(!observerEnabled()||playgroundRoot.visible||!renderer||mode!=='3d')return false;
     frameCamera();
@@ -381,7 +379,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   function setEditorStage(value,deviceMode='3d'){
     if(!['device','models','scene'].includes(value))throw new TypeError('Unknown 3D editor stage.');
     if(editorStage===value)return;
-    setObjectEditMode('observe');releaseInputs();observerControls?.release();observer.suspend();editorStage=value;observerContext=null;
+    setObjectEditMode('observe');releaseInputs();observerControls?.release();editorStage=value;
     mount.dataset.editorStage=value;
     // A firmware display is a device-only preference. The model editor and
     // course share this renderer and must never inherit a hidden WebGL canvas.
@@ -410,9 +408,9 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     const clipRoot=displayRoot(),framed=importedMeshPreview ? clipRoot : navigationFrame||focused||clipRoot;
     if (playgroundRoot.visible && playgroundFlight) {
       const pose=playgroundNavigator.getPose();
-      setPlaygroundCamera(camera,playground,'free',null,{pose:freePose(pose),fovDeg:55});
+      setPlaygroundCamera(camera,playground,'free',null,{pose:freePose(pose),fovDeg:courseFov});
     } else if (playgroundRoot.visible && playgroundOverview) {
-      camera.fov=46;
+      camera.fov=courseFov;
       setPlaygroundCamera(camera,playground,'overview',null,{view:playgroundView});
     } else if(observerEnabled()&&!playgroundRoot.visible&&mount.dataset.modelStatus==='ready') {
       const bounds=visibleObserverBounds(framed),id=observerId();
@@ -463,7 +461,8 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   function resize() {
     const width = mount.clientWidth || 500, height = mount.clientHeight || 450;
     camera.aspect = width / height; frameCamera();
-    renderer?.setSize(width, height); draw();
+    // CSS fills the dock while it is being reparented. Only resize the drawing buffer here.
+    renderer?.setSize(width, height, false); draw();
   }
   const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(mount);
   playgroundRoot.visible=false;
@@ -475,6 +474,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
       if (renderer) releasePlaygroundTargets(renderer);
       playgroundRoot.clear();
       if (layer) playgroundRoot.add(layer.group);
+      if(layer?.preset.id!==playground?.preset.id)courseFov=courseLensDefault;
       playground=layer;
       playgroundView=null;
     }
@@ -532,6 +532,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     const initial=getPlaygroundViewPose();
     playgroundFlight=true;mount.dataset.playgroundFlight='active';
     playgroundNavigator.activate(initial);
+    observerControls?.sync();
     return true;
   }
   function stopPlaygroundFlight(redraw=true) {
@@ -547,6 +548,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     }
     playgroundFlight=false;delete mount.dataset.playgroundFlight;
     playgroundNavigator?.deactivate();
+    courseActions?.leftFlight?.();
     if (redraw) {frameCamera();draw();}
   }
   function zoomPlaygroundCamera(factor) {
@@ -950,11 +952,43 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     if (typeof expanded !== 'boolean') throw Error('Model inspection state must be boolean');
     return setInspectionProgress(expanded ? 1 : 0);
   }
-  function getPlaygroundPresentation(){return {observerClarity};}
-  function setPlaygroundPresentation(value){
-    if(!value||typeof value.observerClarity!=='boolean')throw Error('Observer clarity must be boolean.');
-    observerClarity=value.observerClarity;draw();return getPlaygroundPresentation();
+  function getPlaygroundPresentation(){return {observerClarity,observerFovDeg:courseFov};}
+  function setPlaygroundPresentation({observerClarity:clarity,observerFovDeg:fov}={}){
+    if(clarity!==undefined&&typeof clarity!=='boolean')throw Error('Observer clarity must be boolean.');
+    if(fov!==undefined&&(!Number.isFinite(fov)||fov<OBSERVER_FOV_MIN||fov>OBSERVER_FOV_MAX)){
+      throw new RangeError('Observer FOV must be between 15 and 110 degrees.');
+    }
+    if(clarity!==undefined)observerClarity=clarity;
+    if(fov!==undefined){
+      courseFov=fov;
+      if(playgroundRoot.visible)frameCamera();
+    }
+    draw();
+    return getPlaygroundPresentation();
   }
+  function bindCourseControls(actions){
+    courseActions=actions;
+    observerControls?.sync();
+    return ()=>{
+      if(courseActions===actions)courseActions=null;
+      observerControls?.sync();
+    };
+  }
+  const courseControls={
+    context:'course',
+    get mode(){return playgroundFlight?'free':'orbit';},
+    get fov(){return courseFov;},
+    setFov:observerFovDeg=>setPlaygroundPresentation({observerFovDeg}),
+    setMode(mode){
+      if(mode==='free')return courseActions?.enterFlight();
+      stopPlaygroundFlight();
+    },
+    fit(){
+      courseFov=courseLensDefault;
+      return courseActions?.fit();
+    },
+    move:movePlaygroundCamera,zoom:zoomPlaygroundCamera,
+  };
   function getPageView(){return {orientation:getOrientation(),zoom,pan:viewPan.toArray(),focus:modelFocus.getSelectedId()||'',inspection:inspection?.progress??0,frame:structuredClone(pendingFrameRecipe||navigationRecipe),observerClarity,...(observerEnabled()?{observerViews:observer.getSavedViews(),...(!playgroundRoot.visible?{observerView:observer.getView()}:{})}: {})};}
   function setPageView(value){
     if(!value||!Number.isFinite(value.zoom)||value.zoom<.4||value.zoom>3||!Array.isArray(value.pan)||value.pan.length!==3||value.pan.some(n=>!Number.isFinite(n)||Math.abs(n)>100000)||!Number.isFinite(value.inspection)||value.inspection<0||value.inspection>1||typeof value.focus!=='string'||value.focus.length>160)throw Error('Invalid saved viewer state.');
@@ -963,7 +997,16 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     if(value.frame){if(!Number.isFinite(value.frame.inspection)||value.frame.inspection<0||value.frame.inspection>1)throw Error('Invalid saved framing.');recipe={poses:normalizeAssemblyPoses(value.frame.poses),inspection:value.frame.inspection};}
     rotationGizmo?.cancel();defaultOrientationPending=false;cancelPortFocus();releaseInputs();clearNavigationFrame();clearOrientationTimers();orbitGroup.quaternion.fromArray(orientation);
     modelFocus.select(modelFocus.getTargets().some(target=>target.id===value.focus)?value.focus:'');zoom=value.zoom;viewPan.fromArray(value.pan);
-    if(value.observerViews!==undefined&&!observer.setSavedViews(value.observerViews))throw Error('Invalid saved observer views.');
+    if(value.observerViews!==undefined){
+      const views=value.observerViews;
+      if(!observer.setSavedViews(views))throw Error('Invalid saved observer views.');
+      // Older snapshots kept separate model poses. Prefer the device pose,
+      // falling back to the model pose if that was the only saved view.
+      const key=observerId(),prior=key.replace(/^device:/,'models:');
+      if(!Object.hasOwn(views,key)&&Object.hasOwn(views,prior)&&observerEnabled()&&!playgroundRoot.visible){
+        observer.setView({...views[prior],mode:'orbit'});
+      }
+    }
     setInspectionProgress(value.inspection);pendingFrameRecipe=recipe;frameCamera();
     if(value.observerView!==undefined&&observerEnabled()&&!observer.setView({...value.observerView,mode:'orbit'}))throw Error('Invalid saved observer camera.');
     draw();onFocusChange(focusState());return getPageView();
@@ -1204,7 +1247,8 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     mount:mount.parentElement?.matches?.('.device-stage')?mount.parentElement:mount,cameraController:observer,
     tr:(zh,en)=>mount.ownerDocument?.documentElement.lang?.startsWith('en')?en:zh,
     getEditMode:()=>objectEditMode,onEditModeChange:setObjectEditMode,canEdit:()=>isSelectedObjectEditable()&&!!selectedObjectRoot(),
-    isEnabled:event=>observerEnabled()&&mode==='3d'&&!playgroundRoot.visible&&(!event||!objectRotationDrag&&!editGestures.current),
+    getCourseControls:()=>playgroundRoot.visible&&courseActions?courseControls:null,
+    isEnabled:event=>mode==='3d'&&(playgroundRoot.visible?!!courseActions:observerEnabled()&&(!event||!objectRotationDrag&&!editGestures.current)),
     onFit:()=>fitObserverView(),onFront:()=>fitObserverView({front:true}),onModeChange:mode=>{if(mode==='free'){rotationGizmo?.cancel();objectEditMode='observe';mount.dataset.objectEditMode=objectEditMode;}releaseInputs();},onChange:()=>{frameCamera();draw();},onError:error=>onUnsupported(error.message)});
   function preventViewerContextMenu(event){if(observerEnabled()&&!playgroundRoot.visible&&mode==='3d')event.preventDefault();}
   renderer?.domElement.addEventListener('contextmenu',preventViewerContextMenu);
@@ -1222,12 +1266,21 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     if(mode==='3d'&&(!['ready','illustrative'].includes(mount.dataset.modelStatus)||renderer.getContext().isContextLost()))return null;
     return mode;
   }
-  function captureDeviceCanvas(){
-    if(getRenderedMode()!=='3d')return null;
-    // Copy synchronously after drawing. The normal WebGL buffer is transient.
-    renderer.render(scene,camera);
+  function renderViewport(){
+    if(playgroundRoot.visible)withPlaygroundLighting(camera,()=>renderer.render(scene,camera));
+    else renderModelDraft(()=>renderer.render(scene,camera));
+    if(observerScalePending)updateScaleRuler();
     scaleRuler.render(renderer);
+  }
+  // Copy synchronously after drawing. The normal WebGL buffer is transient.
+  function captureViewport(){
+    if(!renderer||disposed||mode!=='3d'||renderer.getContext().isContextLost())return null;
+    if(!playgroundRoot.visible&&getRenderedMode()!=='3d')return null;
+    renderViewport();
     return renderer.domElement;
+  }
+  function captureDeviceCanvas(){
+    return playgroundRoot.visible?null:captureViewport();
   }
   function getManualVisual({parts={},controllers={}}={}){
     if(!renderer||mount.dataset.modelStatus!=='ready')return null;
@@ -1261,7 +1314,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     const {calls,triangles,lines,points}=renderer.info.render;
     return {calls,triangles,lines,points,...renderer.info.memory,vehicleRepresentation:vehicleSceneLod.representation,observerClarity,deviceGround:deviceGround.getState(),optics:playground?.opticsStatus??null};
   }
-  return {getManualVisual,getRenderedMode,captureDeviceCanvas,refreshOverlayLayout:draw,setObjectEditMode,getObjectEditMode:()=>objectEditMode,setEditorStage,setModelEditor,selectObject,getSelectedObject:()=>selectedObject?structuredClone(selectedObject):null,selectProjectController,getObserverView,setObserverView,fitObserverView,zoomObserverCamera:factor=>observerEnabled()&&!playgroundRoot.visible&&observer.dolly(factor),setObserverFov:value=>observerEnabled()&&!playgroundRoot.visible&&observer.setFov(value),getObjectTransform:()=>{const root=selectedObjectRoot();return root?{selection:structuredClone(selectedObject),position:root.position.toArray(),quaternion:root.quaternion.toArray(),scale:root.scale.toArray()}:null;},stickers,getRenderStats,getPageView,setPageView,setProduct, setPlayground, setPlaygroundView, translatePlaygroundView, capturePlayground, getPlaygroundPresentation, setPlaygroundPresentation, getPlaygroundViewPose, startPlaygroundFlight, stopPlaygroundFlight, chooseCameraPoint, cancelCameraPoint, movePlaygroundCamera, zoomPlaygroundCamera, setProjectModelLayer, setImportedMeshPreview, refreshProjectModels, setAccessories, setAssemblyPresentation, setAssemblyPoses,setAssemblyRotations,getAssemblyRotations:()=>structuredClone(assemblyRotations), getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(),getDeviceGround:()=>deviceGround.getState(),getRotationGizmo:()=>rotationGizmo?.getState()??null, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get importedMeshPreview() { return importedMeshPreview; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
+  return {getManualVisual,getRenderedMode,captureDeviceCanvas,captureViewport,bindCourseControls,refreshOverlayLayout:draw,setObjectEditMode,getObjectEditMode:()=>objectEditMode,setEditorStage,setModelEditor,selectObject,getSelectedObject:()=>selectedObject?structuredClone(selectedObject):null,selectProjectController,getObserverView,setObserverView,fitObserverView,zoomObserverCamera:factor=>observerEnabled()&&!playgroundRoot.visible&&observer.dolly(factor),setObserverFov:value=>observerEnabled()&&!playgroundRoot.visible&&observer.setFov(value),getObjectTransform:()=>{const root=selectedObjectRoot();return root?{selection:structuredClone(selectedObject),position:root.position.toArray(),quaternion:root.quaternion.toArray(),scale:root.scale.toArray()}:null;},stickers,getRenderStats,getPageView,setPageView,setProduct, setPlayground, setPlaygroundView, translatePlaygroundView, capturePlayground, getPlaygroundPresentation, setPlaygroundPresentation, getPlaygroundViewPose, startPlaygroundFlight, stopPlaygroundFlight, chooseCameraPoint, cancelCameraPoint, movePlaygroundCamera, zoomPlaygroundCamera, setProjectModelLayer, setImportedMeshPreview, refreshProjectModels, setAccessories, setAssemblyPresentation, setAssemblyPoses,setAssemblyRotations,getAssemblyRotations:()=>structuredClone(assemblyRotations), getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(),getDeviceGround:()=>deviceGround.getState(),getRotationGizmo:()=>rotationGizmo?.getState()??null, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get importedMeshPreview() { return importedMeshPreview; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
     dispose() { rotationGizmo?.cancel({hide:true});disposed = true;modelSelectionStop?.();observerControls?.dispose();observer.dispose();selectionOutline.geometry.dispose();selectionOutline.material.dispose();rotationGizmo?.dispose(); playgroundNavigator?.dispose();playgroundOrbit?.dispose();vehicleSceneLod.dispose();pendingCameraPick?.finish(null);if(renderer)releasePlaygroundTargets(renderer);stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel);mount.removeEventListener('keydown',cancelSceneEdit);renderer?.domElement.removeEventListener('contextmenu',preventViewerContextMenu); clearGroup();assemblyPreview.dispose();scaleRuler.dispose();deviceGround.dispose(); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
   };
 }

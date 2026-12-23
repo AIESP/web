@@ -206,3 +206,24 @@ test('chat evidence distinguishes the observer, configured start, missing physic
   }
   assert.equal(courseEvidence({ok:false,name:'playground_status',value:{active}},english),undefined);
 });
+
+test('guided entries search by the names on the driving bar and keep practice separate',()=>{
+  const series=['hairpin','s-bend','double-lane-change','grade-control','lead-braking'];
+  for(const query of ['道路联测','road tests']){
+    const items=matchingCourseTests(ground,{query});
+    assert.deepEqual(items.map(row=>row.id).sort(),[...series].sort());
+    for(const item of items){
+      assert.equal(item.guidedRun.tool,'playground_lap_run');
+      assert.deepEqual(item.guidedRun.args,{scenarioId:item.id});
+      assert.equal(item.guidedRun.vehicleScale,['s-bend','double-lane-change'].includes(item.id)?9:10);
+      assert.equal(resolveCourseScenario(item.id,ground).support.assessment,'not-run');
+    }
+  }
+  for(const [query,id] of Object.entries({
+    '山地发卡弯':'hairpin','山地发夹弯':'hairpin','平地发夹弯':'hairpin-turn','连续S弯':'s-bend',
+    '麋鹿避险':'double-lane-change','坡道起步':'grade-control','hill start':'grade-control',
+    '紧急制动':'lead-braking','emergency braking':'lead-braking',
+  }))assert.equal(matchingCourseTests(ground,{query})[0]?.id,id,query);
+  assert.deepEqual(matchingCourseTests(ground,{query:'平地练习'}).map(x=>x.id),['circle-lap','hairpin-turn']);
+  assert(!resolveCourseScenario('mountain-hairpin-meeting',ground).guidedRun);
+});

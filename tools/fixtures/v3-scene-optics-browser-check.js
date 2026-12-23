@@ -28,7 +28,7 @@ async page => {
     const optics=await page.evaluate(()=>aiespWorkbench.playground.observe().render.optics);
     check(optics.passes>0&&optics.bounces===2&&optics.passes<=12,'Real bounded mirror rendering is active');
     await page.screenshot({path:'output/playwright/v3-scene/air-mirror-final-1212.png'});
-    await page.getByRole('button',{name:'缩小场景',exact:true}).click();
+    await page.getByRole('button',{name:'缩小观察画面',exact:true}).click();
     const zoomed=await photo('free');
     check(Math.hypot(...zoomed.positionM.map((v,i)=>v-mirrors.positionM[i]))>.1,'Observer zoom changes camera position');
     await page.getByRole('button',{name:'自由飞行',exact:true}).click();

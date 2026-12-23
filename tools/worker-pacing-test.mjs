@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createPacing } from '../web/wasm/pacing.mjs';
+import { createPacing, createLinkPacing, LINK_INTERVAL_MS } from '../web/wasm/pacing.mjs';
 
 const p = createPacing();
 assert.equal(p.turnMs(0), 25);
@@ -45,7 +45,7 @@ const wasm = {
 const source = (await readFile(new URL('../web/wasm/worker.js', import.meta.url), 'utf8'))
   .replace(/^import .*;\n/gm, '');
 const context = {
-  applyExperiments, createPacing, createJitHost: () => ({ imports: {} }), TextEncoder, TextDecoder,
+  applyExperiments, createPacing, createLinkPacing, LINK_INTERVAL_MS, createJitHost: () => ({ imports: {} }), TextEncoder, TextDecoder,
   performance: { now: () => wall }, Date, postMessage() {},
   WebAssembly: { instantiate: async () => ({ instance: { exports: wasm } }) },
   setTimeout: (callback) => pending.push(callback),
@@ -81,7 +81,7 @@ assert.equal(cycles, stoppedCycles, 'a pending callback cannot run a stopped emu
   const wasm2 = { ...wasm, esp32sim_cycles: () => cycles2, esp32sim_insns: () => cycles2,
     esp32sim_run(_emu, amount) { cycles2 += amount; wall2 += amount / 16_000; return 0; } };
   const context2 = {
-    applyExperiments, createPacing, createJitHost: () => ({ imports: {} }), TextEncoder, TextDecoder,
+    applyExperiments, createPacing, createLinkPacing, LINK_INTERVAL_MS, createJitHost: () => ({ imports: {} }), TextEncoder, TextDecoder,
     performance: { now: () => wall2 }, Date, postMessage(message) { if (message.pace) paces.push(message.pace); },
     WebAssembly: { instantiate: async () => ({ instance: { exports: wasm2 } }) },
     setTimeout: (callback) => queue.push(callback),

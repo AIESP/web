@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sharedStartup, setSharedPlayback, shareFirmwareSource, workbenchDemo, workbenchEntry} from '../web/platform/shared-startup.js';
+import {stackomaDemoId, sharedStartup, setSharedPlayback, shareFirmwareSource, workbenchDemo, workbenchEntry} from '../web/platform/shared-startup.js';
 import {installAutomation} from '../web/platform/automation.js';
 
 test('only an explicit lap link drives, the XIAO robot link opens an isolated assembly', () => {
@@ -75,4 +75,28 @@ test('a source-less API share is explicitly a preview, never an autostart promis
  const scene={schemaVersion:'1',productId:'device',firmware:null,accessories:[],keyMapping:{},view:{mode:'studio'}};
  const api=installAutomation({observe:async()=>({scene}),subscribe:()=>()=>{}},{target:{location:{href:'https://example.org/repo/platform/'}}});
  const params=new URLSearchParams(new URL(await api.share({mode:'embed'})).hash.slice(1));assert.equal(params.get('autostart'),'0');assert.equal(params.get('autoplay'),'0');
+});
+
+test('road test demo URLs are explicit and isolated from old practice routes, saved projects and commands',()=>{
+  const base='https://example.org/web/platform/?workbench=pro&lang=zh-CN';
+  for(const [route,id] of Object.entries({
+    'road-series':'stackoma-road-series',hairpin:'stackoma-mountain','s-bend':'stackoma-s-bend',
+    'double-lane-change':'stackoma-moose','grade-control':'stackoma-hill-start','lead-braking':'stackoma-braking',
+    'hairpin-turn':'stackoma-hairpin','circle-lap':'stackoma-lap',
+  })){
+    assert.equal(stackomaDemoId(route),id);
+    const url=base+'&demo='+id;
+    for(const u of [url,workbenchEntry(base,{demo:id})]){
+      const demo=workbenchDemo(u);
+      assert.equal(demo.starter,'stackoma-v6');
+      assert.equal(demo.runLap,true);
+      assert.equal(demo.scenarioId??'circle-lap',route);
+      for(const suffix of ['&command=run_start','#projectId=saved','&demo=stackoma-lap','&firmware=other',
+        '&workbench=basic','&autostart=1','&scenarioId=other','#space=code&panel=editor']){
+        assert.equal(workbenchDemo(u+suffix),null);
+      }
+    }
+  }
+  assert.equal(stackomaDemoId('constructor'),null);
+  assert.equal(workbenchDemo(base+'&demo=stackoma-unknown'),null);
 });

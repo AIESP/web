@@ -5,7 +5,7 @@ import {runInNewContext} from 'node:vm';
 import {createPlatformRuntime} from '../web/platform/runtime.js';
 import {createDefaultScene} from '../web/platform/catalog.js';
 import {parseHardwareDiagnostics} from '../web/platform/hardware-diagnostics.js';
-import {createPacing} from '../web/wasm/pacing.mjs';
+import {createPacing,createLinkPacing,LINK_INTERVAL_MS} from '../web/wasm/pacing.mjs';
 import {applyExperiments} from '../web/wasm/experiments.mjs';
 import {c5Lcd273Snapshot} from './fixtures/c5-lcd273-diagnostics.mjs';
 
@@ -107,7 +107,7 @@ test('actual worker observes at cold publication points, throttles, force-refres
   const wasm={memory,esp32sim_alloc:()=>128,esp32sim_free(){},esp32sim_new:()=>1,esp32sim_delete(){},esp32sim_set_jit(){},esp32sim_boot:()=>0,
     esp32sim_cycles:()=>cycles,esp32sim_insns:()=>cycles,esp32sim_cpu_hz:()=>240e6,esp32sim_out_take:()=>0,
     esp32sim_run(_emu,n){cycles+=n;return 0;},esp32sim_hardware_diagnostics(_emu,p){calls++;const b=enc.encode(raw);new Uint8Array(memory.buffer).set(b,p);return b.length;}};
-  const context={TextEncoder,TextDecoder,ArrayBuffer,createPacing,applyExperiments,createJitHost:()=>({imports:{}}),
+  const context={TextEncoder,TextDecoder,ArrayBuffer,createPacing,createLinkPacing,LINK_INTERVAL_MS,applyExperiments,createJitHost:()=>({imports:{}}),
     performance:{now:()=>wall,timeOrigin:0},Date,postMessage:m=>messages.push(m),setTimeout:(callback,delay)=>timers.push({callback,delay}),
     WebAssembly:{instantiate:async()=>({instance:{exports:wasm}})}};
   runInNewContext(source,context);const send=data=>context.onmessage({data});

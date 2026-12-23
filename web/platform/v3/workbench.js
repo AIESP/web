@@ -1,7 +1,8 @@
+import {createStageViewport,bindStageFullscreen} from './viewport.js';
 import {mountRunEvents} from './run-events.js';
 import {mountDownloadIndicator} from './examples/download-indicator.js';
 import {openWorkflowGuide} from './workflow-guide.js';
-import {workbenchEntry} from '../shared-startup.js';
+import {stackomaDemoId,workbenchEntry} from '../shared-startup.js';
 import {editionEntry,mountEditionSwitch} from '../editions.js';
 import {createViewHistory,viewUrl} from './navigation.js';
 import {forkProjectDocument,projectError} from './project.js';
@@ -20,7 +21,7 @@ import {createPartReview} from './agent/part-review.js';
 import {mountTaskRecovery,isTaskConflict} from './agent/recovery.js';
 import {createDeviceImages,explicitViewMode} from './agent/visual-tools.js';
 import {checkEvidence,recordCheck,reviewChecks} from './agent/check-review.js';
-import {confirmedLap,lapEvidence,lapReadings} from './playground/lap-result.js';
+import {confirmedLap,lapEvidence,lapReadings,lapTitle} from './playground/lap-result.js';
 import {mountCompatibility,requestFeedback} from './agent/request-feedback.js';
 import {mountConnectionGuide} from './agent/connection-guide.js';
 import {mountThinkingSetting} from './agent/thinking.js';
@@ -133,7 +134,7 @@ const CAPTURE_ERRORS={
   CAPTURE_UNAVAILABLE:['无法截取该画面。请检查主控的屏幕支持和当前视图。','Could not capture the image. Check the display and view.'],
   CAMERA_UNAVAILABLE:['相机尚未就绪，请检查场景是否已经加载。','The camera is not ready. Check whether the scene has loaded.'],
 };
-const ICONS={split:'M3 4h18v16H3z M12 4v16',maximize:'M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5',reset:'M4 10a8 8 0 1 1 2 7.3M4 4v6h6',search:'M19 19l-4-4 M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0',file:'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h4',project:'M4 5h6l2 2h8v12H4z',controller:'M7 7h10v10H7z M4 9h3m-3 6h3m10-6h3m-3 6h3M9 4v3m6-3v3M9 17v3m6-3v3',accessories:'m12 3 8 5v9l-8 5-8-5V8z M4 8l8 5 8-5M12 13v9',models:'m12 3 9 5-9 5-9-5z M3 12l9 5 9-5M3 16l9 5 9-5',playground:'M3 18h18M4 15l5-7 4 5 3-8 5 10',firmware:'m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18',ai:'M8 8h8l3 3v7H5v-7zM12 3v5M8 13h1m6 0h1M9 17h6',menu:'M4 6h16M4 12h16M4 18h16',close:'m6 6 12 12M18 6 6 18',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z',save:'M5 3h12l4 4v14H3V3z M7 3v6h10V3M7 21v-8h10v8',plus:'M12 4v16M4 12h16',help:'M9 8a3 3 0 0 1 6 1c0 2-3 2-3 5m0 3v1 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20'};
+const ICONS={viewportSave:'M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5',split:'M3 4h18v16H3z M12 4v16',maximize:'M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5',reset:'M4 10a8 8 0 1 1 2 7.3M4 4v6h6',search:'M19 19l-4-4 M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0',file:'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h4',project:'M4 5h6l2 2h8v12H4z',controller:'M7 7h10v10H7z M4 9h3m-3 6h3m10-6h3m-3 6h3M9 4v3m6-3v3M9 17v3m6-3v3',accessories:'m12 3 8 5v9l-8 5-8-5V8z M4 8l8 5 8-5M12 13v9',models:'m12 3 9 5-9 5-9-5z M3 12l9 5 9-5M3 16l9 5 9-5',playground:'M3 18h18M4 15l5-7 4 5 3-8 5 10',firmware:'m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18',ai:'M8 8h8l3 3v7H5v-7zM12 3v5M8 13h1m6 0h1M9 17h6',menu:'M4 6h16M4 12h16M4 18h16',close:'m6 6 12 12M18 6 6 18',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z',save:'M5 3h12l4 4v14H3V3z M7 3v6h10V3M7 21v-8h10v8',plus:'M12 4v16M4 12h16',help:'M9 8a3 3 0 0 1 6 1c0 2-3 2-3 5m0 3v1 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20'};
 const text=(tag,cls,value)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node;};
 function icon(name){const node=document.createElementNS('http://www.w3.org/2000/svg','svg');node.setAttribute('viewBox','0 0 24 24');node.setAttribute('fill','none');node.setAttribute('stroke','currentColor');node.setAttribute('stroke-width','1.7');node.setAttribute('stroke-linecap','round');node.setAttribute('stroke-linejoin','round');node.setAttribute('aria-hidden','true');const path=document.createElementNS(node.namespaceURI,'path');path.setAttribute('d',ICONS[name]||ICONS.project);node.append(path);return node;}
 function button(label,cls='v3-button',symbol){const node=text('button',cls);node.type='button';if(symbol)node.append(icon(symbol));if(label)node.append(text('span','',label));return node;}
@@ -330,16 +331,14 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   const deviceImages=createDeviceImages({document,sceneView,stage:()=>activeStage});
   const getImage=id=>deviceImages.image(id)??controller.playground?.image(id);
   cleanups.push(deviceImages.clear);
-  if(stageToolbar)stageContent.append(stageToolbar);
-  stageContent.append(viewer);
-  if(transport)stageContent.append(transport);
-  stageContent.append(stageActions);
-  sceneContent.append(sceneActions);
   const sceneEmpty=text('section','v3-scene-empty');
   sceneEmpty.append(text('strong','',aiText('为项目选择一个仿真场地','Choose a simulation playground')),
     text('p','helper',aiText('地面、空中与水下场地各有测试区域、环境条件，以及可自行安装的摄像头和雷达。','Land, air and underwater playgrounds provide test areas, environmental controls, and custom camera and lidar placements.')));
   const choosePlayground=button(aiText('选择场地','Choose playground'),'v3-button v3-primary');choosePlayground.addEventListener('click',()=>showResource('playground'));sceneEmpty.append(choosePlayground);sceneContent.append(sceneEmpty);
   const stageHosts={device:stageContent,scene:sceneContent,models:modelsContent};
+  const viewport=createStageViewport({hosts:stageHosts,viewer,toolbar:stageToolbar,transport,stageActions,sceneActions,
+    sceneView,button,text,tr:aiText,report});
+  viewport.attach(activeStage);
   for(const [id,element] of Object.entries(stageHosts)){
     const focus=button(aiText('在这里显示 3D 视图','Show 3D view here'),'v3-button v3-stage-focus');
     focus.addEventListener('click',()=>{dockPanels.open(id);showStage(id);});
@@ -355,9 +354,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     if(!['device','scene','models'].includes(id)||id===activeStage)return;
     sceneView.releaseInputs();
     activeStage=id;
-    if(id==='scene')sceneContent.append(viewer,stageActions);
-    else if(id==='models')modelsContent.append(viewer,stageActions);
-    else {stageContent.insertBefore(viewer,transport||null);stageContent.append(stageActions);}
+    viewport.attach(id);
     for(const listener of stageListeners)listener(id);
     sceneView.setEditorStage?.(id,getScene()?.view?.deviceView);
     sceneView.resize();
@@ -730,13 +727,21 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
       :aiText('分享原始示例，不含当前修改','Share the original example without edits');
     projectButton.title=aiText('演示只保留到本页关闭。选择“另存为项目并打开”可保留修改。','Temporary demo. Save a copy to keep your edits.');
   }else{
-    const demoLink=text('a','v3-menu-item v3-lap-demo-link',aiText('Stackoma 跑一圈演示 ↗','Stackoma lap demo ↗'));
-    demoLink.setAttribute('role','menuitem');demoLink.href=workbenchEntry(win.location.href,{demo:'stackoma-lap'});
-    demoLink.target='_blank';demoLink.rel='noopener noreferrer';demoLink.addEventListener('click',closeMenus);
-    const bendLink=text('a','v3-menu-item v3-hairpin-demo-link',aiText('Stackoma 发卡弯演示 ↗','Stackoma hairpin demo ↗'));
-    bendLink.setAttribute('role','menuitem');bendLink.href=workbenchEntry(win.location.href,{demo:'stackoma-hairpin'});
-    bendLink.target='_blank';bendLink.rel='noopener noreferrer';bendLink.addEventListener('click',closeMenus);
-    projectEntries.example.after(demoLink,bendLink);
+    const driveLink=(scenarioId,css,label)=>{
+      const link=text('a','v3-menu-item '+css,label+' ↗');
+      link.setAttribute('role','menuitem');
+      link.href=workbenchEntry(win.location.href,{demo:stackomaDemoId(scenarioId)});
+      link.target='_blank';link.rel='noopener noreferrer';link.addEventListener('click',closeMenus);
+      link.title=aiText('在新页面用内置双主控固件启动，保留当前项目。','Start with both built-in firmware images in a new tab. Keep this project open.');
+      return link;
+    };
+    const practice=text('div','v3-practice-links');
+    practice.setAttribute('role','group');practice.setAttribute('aria-label',aiText('基础练习','Practice'));
+    practice.append(driveLink('circle-lap','v3-lap-demo-link',aiText('定圆练习','Circle')),
+      driveLink('hairpin-turn','v3-hairpin-demo-link',aiText('平地发卡弯','Flat hairpin')));
+    projectEntries.example.after(
+      driveLink('road-series','v3-road-demo-link',aiText('Stackoma 道路联测 · 5 项','Stackoma · 5 road tests')),
+      driveLink('hairpin','v3-mountain-demo-link',aiText('山地发卡弯演示','Mountain hairpin')),practice);
   }
   const importInput=text('input','v3-project-import');
   importInput.type='file';
@@ -823,8 +828,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const finish=event=>{if(drag?.id!==event.pointerId)return;if(event.type==='pointercancel')adjust(drag.width);if(sash.hasPointerCapture(event.pointerId))sash.releasePointerCapture(event.pointerId);drag=null;document.body.classList.remove('v3-layout-resizing');persistLayout();};sash.addEventListener('pointerup',finish);sash.addEventListener('pointercancel',finish);
     sash.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();adjust(event.key==='Home'?min:event.key==='End'?max:sizes[key]+(event.key==='ArrowRight'?1:-1)*direction*(event.shiftKey?48:16));persistLayout();}});
   }
-  let immersive=false,immersiveMaximized=false;
-  const syncFullscreen=()=>{const active=workspace.classList.contains('viewer-immersive');if(active===immersive)return;immersive=active;const panel=dockPanels.open('device');if(active){immersiveMaximized=panel.group.api.isMaximized();if(!immersiveMaximized)panel.group.api.maximize();}else if(!immersiveMaximized&&panel.group.api.isMaximized())panel.group.api.exitMaximized();dockPanels.layout();};const fullscreenObserver=new MutationObserver(syncFullscreen);fullscreenObserver.observe(workspace,{attributes:true,attributeFilter:['class']});syncFullscreen();cleanups.push(()=>fullscreenObserver.disconnect());
+  cleanups.push(bindStageFullscreen({workspace,dockPanels,current:()=>activeStage}));
   const resize=()=>{const width=document.documentElement.clientWidth,next=workbenchBand(width);if(next!==band){navigation?.changed({replace:true});band=next;overlay=null;dockPanels.setBand(band);}serviceSet.workspace?.setWidth?.(width);paintLayout();win.requestAnimationFrame(()=>dockPanels.layout());};win.addEventListener('resize',resize);cleanups.push(()=>win.removeEventListener('resize',resize));
   const visualResize=()=>{const height=win.visualViewport?.height||win.innerHeight;document.documentElement.style.setProperty('--v3-visual-height',`${height}px`);document.body.dataset.softKeyboard=String(band==='mobile'&&height<win.innerHeight-140);};visualResize();win.visualViewport?.addEventListener('resize',visualResize);cleanups.push(()=>win.visualViewport?.removeEventListener('resize',visualResize));
   const unsubscribe=api.subscribe(event=>{
@@ -1462,9 +1466,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         }
       }else if(demo&&action==='save'){
         const project=service.controller.get();
-        const route=project.workspace.playground?.scenarioId??demo.scenarioId;
-        const suggestedName=!demo.runLap?project.name:route==='hairpin-turn'?
-          aiText('Stackoma V6 发卡弯测试','Stackoma V6 hairpin test'):aiText('Stackoma V6 定圆测试','Stackoma V6 lap test');
+        const route=controller.playground?.lap?.status().scenarioId??project.workspace.playground?.scenarioId??demo.scenarioId??'circle-lap';
+        const suggestedName=demo.runLap?'Stackoma V6 · '+lapTitle({scenarioId:route},aiText):project.name;
         const name=await ask(aiText('另存为项目并打开','Save and open a copy'),aiText('项目名称','Project name'),suggestedName);
         if(!name)return;
         finish=beginProjectSwitch(name);
@@ -1480,7 +1483,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
         await activateProject(value,value.revision,'example');
       } else if (action==='new'||action==='copy'||action==='lap-example') {
         const project=service.controller.get(),context=service.getControllerContext?.();
-        const request=action==='lap-example'?{starter:'stackoma-v6',name:aiText('Stackoma V6 定圆测试','Stackoma V6 lap test')}:await chooseProjectStarter({text,button,labelledInput,tr:aiText,project,catalog:getCatalog(),
+        const request=action==='lap-example'?{starter:'stackoma-v6',name:aiText('Stackoma V6 道路测试','Stackoma V6 road tests')}:await chooseProjectStarter({text,button,labelledInput,tr:aiText,project,catalog:getCatalog(),
           productId:context?.productId??project.scene?.productId,copy:action==='copy'});
         if(!request)return;
         finish=beginProjectSwitch(request.name);
@@ -1680,9 +1683,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     if(code==='MODEL_NETWORK_OR_CORS')detail=connectionGuide.failure();
     if(feedback)detail=feedback.message;
     if(code==='EMPTY_MODEL_RESPONSE'&&agentOperation?.lapChecked)detail=aiText('已检查路线测试条件。模型未返回说明，请查看上方工具结果。','The readiness check finished. The model returned no summary. See the tool result above.');
-    if(code==='EMPTY_MODEL_RESPONSE'&&agentOperation?.lap)detail=agentOperation.lap.scenarioId==='hairpin-turn'?
-      aiText('发卡弯已通过并停稳。模型未返回说明，请查看上方实测结果。','The hairpin passed and the car stopped. The model returned no summary. See the measurements above.'):
-      aiText('本次绕圈已通过并停稳。模型未返回说明，请查看上方实测结果。','The lap passed and the car stopped. The model returned no summary. See the measurements above.');
+    if(code==='EMPTY_MODEL_RESPONSE'&&agentOperation?.lap)detail=lapTitle(agentOperation.lap,aiText)+
+      aiText('已通过并停稳。模型未返回说明，请查看上方实测结果。',' passed and the car stopped. The model returned no summary. See the measurements above.');
     if(code==='REPEATED_CAPTURE_FAILURE'&&agentOperation?.lastCaptureError)detail=aiText('已停止重复截图。','Stopped repeated captures. ')+agentOperation.lastCaptureError;
     setAiProgress('failed',code ? `${bounded(detail,300)} · ${code}` : bounded(detail,300),code,feedback);
   }
@@ -1718,7 +1720,8 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     const card=text('figure','v3-lap-receipt');
     const heading=text('figcaption');
     const trial=Number.isInteger(lap.trialId)?' #'+lap.trialId:'';
-    heading.append(text('strong','',(lap.scenarioId==='hairpin-turn'?aiText('发卡弯实测','Hairpin result'):aiText('仿真实测','Simulation result'))+trial),
+    card.dataset.scenario=lap.scenarioId??'circle-lap';
+    heading.append(text('strong','',lapTitle(lap,aiText)+aiText('实测',' result')+trial),
       text('span','',aiText('四轮停稳','Wheels stopped')));
     const readings=text('dl');
     for(const [label,value] of lapReadings(lap,aiText)){
@@ -1728,8 +1731,9 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     card.append(heading,readings);
     if(image?.startsWith('data:image/jpeg;base64,')){
       const save=text('a'),thumb=text('img');
-      thumb.alt=lap.scenarioId==='hairpin-turn'?aiText('平地发卡弯测试区','Flat hairpin course'):aiText('环形测试区','Circular course');thumb.src=image;
-      save.href=image;save.download='aiesp-lap-'+lap.trialId+'.jpg';
+      const photographed=lap.scenarioId==='road-series'?lap.results.at(-1):lap;
+      thumb.alt=lapTitle(photographed,aiText)+aiText('测试区',' course');thumb.src=image;
+      save.href=image;save.download='aiesp-lap-'+photographed.trialId+'.jpg';
       save.append(thumb,text('span','',aiText('保存场地照片','Save course photo')));
       card.append(save);
     }
@@ -1787,15 +1791,20 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     if(task){
       operation.lastCaptureError=captureError;
       operation.lapChecked=result?.ok&&result.name==='playground_lap_status'&&result.value?.stage==='idle';
-      if(result?.name==='playground_lap_run'){
+      // A rejected duplicate request cannot invalidate the preceding measured
+      // result. A new run, including an interrupted one, always supersedes it.
+      if(result?.name==='playground_lap_run'&&result.error?.code!=='DRIVE_NOT_REQUESTED'){
         operation.lap=result.ok&&confirmedLap(result.value)?result.value:null;
         operation.lapTask=task;
         operation.lapPhoto=null;
       }
       if(operation.lap&&result?.ok&&result.name==='playground_capture'){
         const frame=result.value,last=controller.playground?.lap?.status?.();
-        if(frame?.id==='course'&&frame.framing==='active-test-area'&&frame.scenarioId===operation.lap.scenarioId&&
-            confirmedLap(last)&&last.scenarioId===operation.lap.scenarioId&&last.trialId===operation.lap.trialId)operation.lapPhoto=frame.frameId;
+        const lastTrial=s=>s?.scenarioId==='road-series'?s.results?.at(-1):s;
+        const expected=lastTrial(operation.lap),actual=lastTrial(last);
+        if(frame?.id==='course'&&frame.framing==='active-test-area'&&frame.scenarioId===expected?.scenarioId&&
+            confirmedLap(last)&&last.scenarioId===operation.lap.scenarioId&&Number.isInteger(expected?.trialId)&&
+            actual?.scenarioId===expected.scenarioId&&actual.trialId===expected.trialId)operation.lapPhoto=frame.frameId;
       }
     }
     recordCheck(operation,result,check);
@@ -2549,7 +2558,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   }
 
   try{const saved=!demo&&localStorage.getItem(layoutKey());if(saved&&saved.length<=192*1024)restoreLayout(JSON.parse(saved));}catch{}
-  const controller={version:'3.0',getAgentState,setGuidedLapStage:actions.setGuidedLapStage,observerCamera:{get:()=>sceneView.getObserverView?.(),state:()=>({pageView:sceneView.getPageView(),ground:sceneView.getDeviceGround?.(),selection:sceneView.getSelectedObject?.(),object:sceneView.getObjectTransform?.(),editMode:sceneView.getObjectEditMode?.()}),setEditMode:value=>sceneView.setObjectEditMode?.(value),set:view=>sceneView.setObserverView?.(view),fit:options=>sceneView.fitObserverView?.(options),zoom:factor=>sceneView.zoomObserverCamera?.(factor)},originalNodes,consoleView:actions.consoleView,mounts:{motion:motionMount,trials:trialMount,device:stageContent,scene:sceneContent,sceneEmpty,models:modelsContent,stageActions,sceneActions,sensors,network:networkMount,editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,captureDevice:deviceImages.capture,getImage:modelImage,getThinkingMode,refreshControllerContext:paintControllerContext,restoreModelConnection,rememberModelConnection,confirmTargetChange,chooseControllerPlan,releaseViewInputs:actions.releaseViewInputs,showWorkspace:()=>setOverlay(null),showKitAssembly,newLapProject:()=>projectAction('lap-example'),api:existingApi,get space(){return space;},get band(){return band;},get stage(){return activeStage;},subscribeStage(listener){stageListeners.add(listener);return()=>stageListeners.delete(listener);},setSpace,showResource,viewDevice,downloadProject,createManualFile,downloadManual,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>{const panel=dockPanels.open(id,options);if(panel)showStage(id);return panel;},closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
+  const controller={version:'3.0',getAgentState,setGuidedLapStage:actions.setGuidedLapStage,observerCamera:{get:()=>sceneView.getObserverView?.(),state:()=>({pageView:sceneView.getPageView(),ground:sceneView.getDeviceGround?.(),selection:sceneView.getSelectedObject?.(),object:sceneView.getObjectTransform?.(),editMode:sceneView.getObjectEditMode?.()}),setEditMode:value=>sceneView.setObjectEditMode?.(value),set:view=>sceneView.setObserverView?.(view),fit:options=>sceneView.fitObserverView?.(options),zoom:factor=>sceneView.zoomObserverCamera?.(factor)},originalNodes,consoleView:actions.consoleView,mounts:{motion:motionMount,trials:trialMount,device:stageContent,scene:sceneContent,sceneEmpty,models:modelsContent,stageActions,sceneActions,viewportTitle:viewport.title,transport,sensors,network:networkMount,editor:editorMount,buildOutput,buildLog,tests:testsPanel,environment:extras,timeline,mechanics:mechanicsMount,ai,modelSettings:settingsPages.model,settings:legacyDialog,resources:resourceViews},onAgentEvent,openSettings,closeSettings:()=>legacyDialog.close(),setAgentSession:connectAgentSession,captureDevice:deviceImages.capture,getImage:modelImage,getThinkingMode,refreshControllerContext:paintControllerContext,restoreModelConnection,rememberModelConnection,confirmTargetChange,chooseControllerPlan,releaseViewInputs:actions.releaseViewInputs,showWorkspace:()=>setOverlay(null),showKitAssembly,newLapProject:()=>projectAction('lap-example'),api:existingApi,get space(){return space;},get band(){return band;},get stage(){return activeStage;},subscribeStage(listener){stageListeners.add(listener);return()=>stageListeners.delete(listener);},setSpace,showResource,viewDevice,downloadProject,createManualFile,downloadManual,showAi(){if(band==='desktop'){aiPinned=true;paintLayout();}else setOverlay('ai');},openPanel:(id,options)=>{const panel=dockPanels.open(id,options);if(panel)showStage(id);return panel;},closePanel:id=>dockPanels.close(id),getLayout,restoreLayout,connectServices,flushSource:()=>saveSource({quiet:true}),saveProject,
     startNavigation,viewChanged:()=>navigation?.changed(),
     notePageIssue(kind){if(!disposed&&!openingProject)journal.page(kind);},
     setBuildDiagnostics(items){buildDiagnostics=items;advancedEditor?.setDiagnostics?.(items);},

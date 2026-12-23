@@ -533,7 +533,7 @@ function mountDeviceHint(workbench) {
     focus?.focus();
   });
   deviceHint.append(copy,chooseFirmware);
-  workbench.mounts.device.querySelector('#device-buttons').before(deviceHint);
+  (workbench.mounts.transport??workbench.mounts.device).querySelector('#device-buttons').before(deviceHint);
   renderTransport();
 }
 function renderProductChoices(manufacturer, {familyId = '', selectedId} = {}) {
@@ -1330,7 +1330,13 @@ function setupEvents() {
   bind('start-runtime', 'click', () => action(async () => { if (['ready', 'paused'].includes(status)) { if (await confirmSelectedRun()) await runtime.start(); } else await downloadAndRun(); },{kind:'startup'}));
   bind('pause-runtime', 'click', () => action(async () => { await releaseHumanInputs(); await runtime.pause(); }));
   bind('reset-runtime', 'click', () => action(async () => { await releaseHumanInputs(); await runtime.reset(); }));
-  for (const mode of ['2d', '3d']) bind(`view-${mode}`, 'click', () => action(()=>setDeviceMode(mode)));
+  for (const mode of ['2d', '3d']) bind(`view-${mode}`, 'click', () => action(()=>{
+    const workbench=window.aiespWorkbench;
+    // A 2D screen belongs to Device. The shared Model toolbar switches to
+    // that pane explicitly instead of claiming a 3D canvas changed modes.
+    if(mode==='2d'&&workbench?.stage==='models')return workbench.viewDevice({mode});
+    return setDeviceMode(mode);
+  }));
   bind('reset-view', 'click', () => action(async () => { await transportUi?.settleForConfiguration(); sceneView.resetView(); }));
   bind('imu-scene-link', 'click', () => { if (imuLink.toggle()) { renderImuLink(); void sendOrientation({quaternion:sceneView.getOrientation(),rotating:false}); } else renderImuLink(); });
   let releasingForInspection = false;
@@ -1645,7 +1651,7 @@ async function init(workbenchModules) {
     window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
     connectionResize?.dispose();
     const {mountV3Workbench,createWorkbenchServices,mountWorkbenchFeatures,usePulseBrand}=workbenchModules;
-    phase(demo?.scenarioId==='hairpin-turn'?'正在加载发卡弯演示和双主控固件…':demo?.runLap?'正在加载绕圈演示和双主控固件…':'正在打开项目…');
+    phase(demo?.runLap?'正在加载测试路线和双主控固件…':'正在打开项目…');
     const getScene=()=>{
       const current=portableScene();
       if (loadedFirmware?.source==='local') current.firmware=null;

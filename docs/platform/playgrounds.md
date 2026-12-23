@@ -2,11 +2,35 @@
 
 3.0 在左侧「场地」提供三套预设。「仿真」中的「设备」可查看整机和配件，点「场景」进入试验场及自由飞行视角。场地参数、光源和已配置的传感器会随项目包保存。
 
-## 让 StackChan 小车跑发卡弯
+## 让 Stackoma 在中国道路综合试验场跑一组测试
 
-[打开平地发卡弯演示](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN&demo=stackoma-hairpin)。也可以在项目菜单里选「Stackoma 发卡弯演示」。页面会新建临时项目、装载两块主控的内置固件并自动发车。刷新会重新开始，不改动已保存项目。
+[打开五项道路联测](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN&demo=stackoma-road-series)，或从 Pro 的项目菜单选择「Stackoma 道路联测 · 5 项」。演示会打开临时项目，校验并装载 StackChan 与 Core2 两份固件。无需上传文件或配置 AI。要快速了解某一项，可以直接打开表格里的单项链接。
 
-在当前 Stackoma V6 项目中，点「仿真」→「场景」→「跑发卡弯」。已跑完定圆测试时，成绩旁也有这个按钮。点击后会切换到地面试验区并重置车辆位置，环境参数和传感器配置会保留。先看「发卡弯全程」，需要近看转向时点「跟随载具」。也可以用「停车」中止。
+| 顺序与入口 | 车身比例 | 重点看什么 |
+| --- | --- | --- |
+| 1 · [山地发卡弯](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN&demo=stackoma-mountain) | 10 倍 | 从爬坡路段进入盘山发卡弯，观察进弯、弯心、出弯、累计回转角、爬升和驻坡。 |
+| 2 · [连续 S 弯](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN&demo=stackoma-s-bend) | 9 倍 | 依次通过右、左、右三个弯，检查四轮外沿与车道线的最小间距。 |
+| 3 · [麋鹿双移线](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN&demo=stackoma-moose) | 9 倍 | 在原有锥桶区变道、保持、回到原车道。检查避让横移、回位误差与锥桶间距。 |
+| 4 · [坡道起步](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN&demo=stackoma-hill-start) | 10 倍 | 在干燥坡面起步、上坡、停稳，核对溜车距离和爬升。 |
+| 5 · [前车急刹](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN&demo=stackoma-braking) | 10 倍 | 接近前车，等前车真正开始减速，核对响应时间、制动距离、停车净距和碰撞记录。 |
+
+**怎样读报告**　每一段都在原有场地独立定位、发车、测量和停车，两段之间的重新定位不计里程。S 弯和锥桶区采用较小车身，为轮胎留出通行余量。场地米和设备原尺寸米分别累计。中止或失败时先检查原因、四轮反馈、车身是否停稳以及仿真是否暂停，后续未执行的项目没有成绩。离开前可点「下载报告」保存 JSON。
+
+**在已有项目里操作**　进入「仿真 → 场景」。点「道路联测」运行整组，也可以在驾驶栏选择路线再点「跑单项」。从场地侧栏打开「地图与搜索」，按「道路联测」筛选，点「在场景中预览」只会移动相机。「选作单项」将路线带到驾驶栏，点「跑单项」才会重置起点并行驶。旧版项目若缺少坡道固件，可用新版示例新建项目，保留原固件和存储。
+
+**请 AI 执行**　可以说「让 Stackoma 跑一圈，按顺序报告每段是否通过和停车证据」，或「只跑山地发卡弯，报爬升和最大横偏」。只想看环境时可以说「只预览山地发卡弯，先别发车」。运行中可暂停、继续或停车。普通「启动」运行当前固件，不会自动执行路线。
+
+**适用范围**　仿真器读取底盘位姿和交通目标状态，经串口和逻辑无线链路引导两块控制器。实际行驶来自固件、轮驱与物理仿真。这里只检查表中五项，不能据此推断视觉识别、真实射频、标准麋鹿测试认证或实车安全性。发卡弯对向会车等其他目录项目可另行配置和测量。
+
+## 统一的 3D 视口
+
+「设备」和「模型」使用同一个整机视角。切换时保留旋转、平移、缩放和视场角。用「观察」拖动空白处环绕，右键拖动平移，滚轮或 ± 缩放。「适应」找回目标。选中可编辑部件后可移动或旋转部件。「场景」复用观察、适应、缩放、自由飞行和 FOV 控件，并提供跟随载具、定位、全景等操作。场地与整机的视场角独立，旁观 FOV 不修改传感器参数。下载图标保存当前 3D 画面，固件屏幕截图仍由相机按钮单独提供。
+
+## 平地练习 · 发卡弯
+
+[打开平地发卡弯演示](https://aiesp.github.io/web/platform/?workbench=pro&lang=zh-CN&demo=stackoma-hairpin)。也可以在项目菜单里选「平地发卡弯」。页面会新建临时项目、装载两块主控的内置固件并自动发车。刷新会重新开始，不改动已保存项目。
+
+在当前 Stackoma V6 项目中，点「仿真」→「场景」，在「平地练习」选「平地发卡弯」，点「跑单项」。点击后会切换到地面试验区并重置车辆位置，环境参数和传感器配置会保留。先看「发卡弯全程」，需要近看转向时点「跟随载具」。也可以用「停车」中止。
 
 | 观察位置 | 如何看结果 |
 | --- | --- |
@@ -19,21 +43,21 @@
 可以分几次让站内 AI 操作。
 
 1. 「只预览平地发卡弯，先别发车。」只调整观察视角。
-2. 「把起点设在发卡弯，保留雨夜湿路，先不要启动。」在已设置雨夜的地面场地中，检查起点和天气是否符合预期。
-3. 「跑一次发卡弯，报告弯心速度、最大横向偏差和停车距终点的距离。」等车辆过线停稳，再核对实测卡片。
-4. 「上次发卡弯的成绩是多少？」查看已有记录。刷新或切换项目前，请先导出需要保留的场地测试记录。
+2. 「把起点设在平地发卡弯，保留雨夜湿路，先不要启动。」在已设置雨夜的地面场地中，检查起点和天气是否符合预期。
+3. 「跑一次平地发卡弯，报告弯心速度、最大横向偏差和停车距终点的距离。」等车辆过线停稳，再核对实测卡片。
+4. 「上次平地发卡弯的成绩是多少？」查看已有记录。刷新或切换项目前，请先导出需要保留的场地测试记录。
 
-**测试范围**　仿真器读取底盘位姿，经 StackChan 串口和控制链路向 Core2 请求转向。固件沿用 140 mm/s 的速度设定，实际速度随车辆响应而变。合格只说明本次轨迹、朝向和停车满足条件，不能证明视觉识别、轮胎全程在线内、无碰撞或真实车辆的性能。盘山公路上的「发夹弯通行」和「发夹弯对向会车」仍可独立选择，需自行控制车辆。
+**测试范围**　仿真器读取底盘位姿，经 StackChan 串口和控制链路向 Core2 请求转向。固件沿用 140 mm/s 的速度设定，实际速度随车辆响应而变。合格只说明本次轨迹、朝向和停车满足条件，不能证明视觉识别、轮胎全程在线内、无碰撞或真实车辆的性能。盘山公路请选「山地发卡弯」。
 
-## 让 StackChan 小车跑一圈
+## 平地练习 · 定圆
 
-[直接观看 Stackoma V6 跑一圈](https://aiesp.github.io/web/platform/?workbench=3&lang=zh-CN&demo=stackoma-lap)，或在项目菜单选择「Stackoma 跑一圈演示」。页面会校验内置示例，装载 StackChan 和 Core2 的完整固件，自动驶过三个检查点并停车。无需上传 BIN、连接编译服务或配置 AI。请保持演示页面在前台。
+[观看 Stackoma V6 定圆练习](https://aiesp.github.io/web/platform/?workbench=3&lang=zh-CN&demo=stackoma-lap)，或在项目菜单选择「定圆练习」。页面会校验内置示例，装载 StackChan 和 Core2 的完整固件，自动驶过三个检查点并停车。无需上传 BIN、连接编译服务或配置 AI。请保持演示页面在前台。
 
 演示用临时项目和独立的 Flash、TF 卡，不会读写上次保存的项目。刷新会重新发车。要保留源码、模型和配置，选择「另存为项目并打开」或下载项目 ZIP。要保留轨迹，先下载「轨迹 CSV」。分享演示链接会从起点重新发车，不含本次编辑和运行记录。
 
-要测试当前项目，打开 Stackoma V6，点击顶部「仿真」→「场景」→「跑一圈」。尚未选场地时，入口就在三张场地卡片上方。已进入地面场地时，入口在画面下方。首次加载会准备材质、装载双主控固件并等待底盘稳定，随后自动发车。单圈约需 40 秒仿真时间，实际等待时间取决于浏览器和设备性能。
+要测试当前项目，打开 Stackoma V6，点击顶部「仿真」→「场景」，在「平地练习」选「定圆」，点「跑单项」。尚未选场地时，入口就在三张场地卡片上方。已进入地面场地时，入口在画面下方。首次加载会准备材质、装载双主控固件并等待底盘稳定，随后自动发车。单圈约需 40 秒仿真时间，实际等待时间取决于浏览器和设备性能。
 
-旧版示例缺少绕圈固件时，点「用新版示例新建项目」。如果已选好地面场地，点画面下方的「新建绕圈示例」。在打开的新项目里点「跑一圈」发车。也可以从「项目」→「新建项目」选择 Stackoma V6。新版副本有独立 ID 和存储。原项目的固件、模型与存储保持独立。项目菜单中的「打开 Stackoma V6 示例」会优先读取旧记录。
+旧版示例缺少绕圈固件时，点「用新版示例新建项目」。如果已选好地面场地，点画面下方的「新建绕圈示例」。在打开的新项目中选择「定圆」再点「跑单项」。也可以从「项目」→「新建项目」选择 Stackoma V6。新版副本有独立 ID 和存储。原项目的固件、模型与存储保持独立。项目菜单中的「打开 Stackoma V6 示例」会优先读取旧记录。
 
 | 观察项 | 如何判断 |
 | --- | --- |
@@ -118,32 +142,28 @@
 网页与 AI 共用工作台命令。路线测试指令会等待结果，同一时刻只能有一个驾驶任务。另一个调用方可以查询进度或中止。读取结果时，只有 `passed === true` 表示通过。
 
 ```js
-// 发卡弯传 hairpin-turn，定圆传 circle-lap。先只读检查，再决定是否发车。
-const route = {scenarioId: 'hairpin-turn'};
+// 仅在确定要运行整组时发车。链接已经自动发车时，只查询进度。
+const route = {scenarioId: 'road-series'};
 const check = await aiespWorkbench.execute('playground_lap_status', route);
 if (!check.canStart) throw new Error(check.block);
 const lap = await aiespWorkbench.execute('playground_lap_run', route);
-if (lap.passed) {
-  console.log(lap.lapTimeS, lap.lapDistanceM, lap.nativeLapDistanceM, lap.maxErrorM);
-  if (lap.scenarioId === 'hairpin-turn') console.log(lap.gates, lap.fromFinishM, lap.headingErrorDeg);
-  else console.log(lap.fromStartM);
-  const photo = await aiespWorkbench.execute('playground_capture', {cameraId: 'course'});
-  console.log(photo.framing, photo.frameId);
-} else {
-  console.log(lap.stage, lap.reason, lap.wheelStopConfirmed);
-}
-if (lap.trialId != null) {
-  const trial = await aiespWorkbench.execute('playground_trial_read', {id: lap.trialId, limit: 20});
+console.log(lap.stage, lap.passed, lap.reason, lap.wheelStopConfirmed, lap.simulationPaused);
+console.log(lap.totalSimTimeS, lap.totalCourseDistanceM, lap.nativeTotalDistanceM);
+for (const item of lap.results ?? [lap]) {
+  console.log(item.scenarioId, item.stage, item.reason, item.gates, item.metrics);
+  if (item.trialId == null) continue;
+  const trial = await aiespWorkbench.execute('playground_trial_read', {id: item.trialId, limit: 20});
   console.log(trial.assessment, trial.context.controllers, trial.points);
 }
 ```
 
+- `road-series` 依次运行山地发卡弯 `hairpin`、连续 S 弯 `s-bend`、麋鹿双移线 `double-lane-change`、坡道起步 `grade-control` 和前车急刹 `lead-braking`。传其中任意一个 ID 可以只运行该项。整组使用 `currentScenarioId`、`currentResult` 跟踪当前项目，`results` 中逐项保存回执。每项的 `vehicleScale` 可能不同，请按项折算，或者直接读取整组的 `nativeTotalDistanceM`。
 - `playground_lap_status` 查询当前或最近一次测试的阶段、进度和检查点数。传入 `{scenarioId: 'hairpin-turn'}` 查询平地发卡弯，传入 `{scenarioId: 'circle-lap'}` 查询定圆。省略参数返回当前或最近一次测试，若另一条路线正在运行，以返回的 `scenarioId` 为准。查询不会选择场地或发车。`canStart` 和 `block` 说明能否尝试发车。首次发车前，`currentCourse` 表示当前选中的场地，`plannedOnStart` 表示发车时将要使用的场地。示例已选中两份预编译固件，`firmware.requiresCompilation` 为 `false`。正式发车时仍要检查实际运行的固件与底盘回传。
 - `playground_lap_stop` 传入 `{scope: 'lap'}` 只中止正在进行的路线测试。没有活动测试时返回 `requested: false`。可选参数 `runRequestId` 只允许中止指定请求，避免误停新一圈。
-- `playground_view` 的 `mode: 'course'` 会回到当前测试区。拍摄整个圆环直接调用 `playground_capture`，传入 `cameraId: 'course'`，无需先切视角。`overview` 拍摄整个试验场，`free` 拍摄当前旁观视角。
+- `playground_view` 的 `mode: 'course'` 会回到当前测试区。`observerFovDeg` 可调整旁观视角，范围 15° 到 110°，不改变传感器镜头。拍摄整个圆环直接调用 `playground_capture`，传入 `cameraId: 'course'`，无需先切视角。`overview` 拍摄整个试验场，`free` 拍摄当前旁观视角。
 - `lapTimeS`、`lapDistanceM` 计至过线。单圈场地均速为 `lapDistanceM / lapTimeS`，单位为 m/s。停稳后的 `speedMps` 是末次采样的瞬时车速。`totalSimTimeS`、`totalCourseDistanceM` 包含停车采样。所有时间均为仿真秒，场地距离除以 `vehicleScale` 得设备原尺寸距离。屏幕上的任务耗时还包括加载、网络和模型生成。
 
-打开工作台的 3.0 模式后，可调用同页面的 `window.aiespWorkbench`。
+打开 Pro 工作台后，可调用同页面的 `window.aiespWorkbench`。
 
 ```js
 const workbench = window.aiespWorkbench;

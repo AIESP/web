@@ -1,6 +1,7 @@
 import {createDefaultScene,validateScene} from '../catalog.js';
 import {firstFirmware} from '../catalog-selection.js';
-import {workbenchEntry} from '../shared-startup.js';
+import {stackomaDemoId,workbenchEntry} from '../shared-startup.js';
+import {lapTitle} from './examples/stackoma-v6/road-ui-results.js';
 import {readProLocation} from './navigation.js';
 import {chipForBoard} from '../app-image.js';
 import {commandOutcome, createCommandRegistry} from './commands.js';
@@ -76,8 +77,7 @@ export async function createWorkbenchServices({
     // Do not use openExample(): it can return a previously modified project.
     // Never recover from a failed preset by launching an arbitrary local file.
     const english=globalThis.document?.documentElement?.lang?.startsWith('en');
-    const name=demo.scenarioId==='hairpin-turn'?(english?'Stackoma · Hairpin demo':'Stackoma · 发卡弯演示'):
-      demo.runLap?(english?'Stackoma · Lap demo':'Stackoma · 绕圈演示'):'XIAO Robot Kit';
+    const name=demo.runLap?'Stackoma · '+lapTitle({scenarioId:demo.scenarioId??'circle-lap'},(zh,en)=>english?en:zh):'XIAO Robot Kit';
     const options={validateScene:catalogValidator,fetchImpl:browserFetch};
     if(deferDemoModel&&demo.starter==='seeed-xiao-robot-kit'){
       const [{prepareDemoModel},{prepareXiaoRobotDemo}]=await Promise.all([
@@ -999,8 +999,9 @@ export async function createWorkbenchServices({
       if(!demo)return buildProjectShare({...controller.get(),scene:getScene()},pageUrl);
       // After switching from the result bar, share the most recent guided
       // route. Never put local edits, controller IDs or agent input in a demo.
-      const route=demo.runLap&&workbench?.playground?.lap?.status().scenarioId;
-      return workbenchEntry(pageUrl,{demo:route==='hairpin-turn'?'stackoma-hairpin':route==='circle-lap'?'stackoma-lap':demo.id});
+      const last=demo.runLap?workbench?.playground?.lap?.status():null;
+      const route=last?.stage==='idle'?null:stackomaDemoId(last?.scenarioId);
+      return workbenchEntry(pageUrl,{demo:route??demo.id});
     },
   };
 

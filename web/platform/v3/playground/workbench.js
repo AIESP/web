@@ -40,7 +40,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const sample=vehicleSample();
     for(const listener of vehicleListeners)listener(sample);
   }
-  let lapActive=false;
+  let lapActive=false,pickTest;
   let trialPanel,trialVersion=0,trialContext=null,tracked=null;
   const cameraService=createPlaygroundCameras({document:doc,sceneView,state,vehiclePose,runtimes:services.runtimes,onError});
   let disposed=false,previewStream=null,previewImage=null,previewEpoch=0,feeds=[];
@@ -100,6 +100,11 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   const course=mountGroundCourse({container:courseMount,create,button,tr,onError,network:playgroundPreset('ground'),
     onView:(view,item)=>showCourseView(view,item.id),
     onChange:updateCourseBadge,
+    onPickTest(id){
+      if(!pickTest||lapActive)return false;
+      workbench.openPanel('scene');workbench.showWorkspace();
+      return pickTest(id);
+    },
     onReset:resetFromUi,
     onTrials:openTrials,
     onSelect:async(item,overrides)=>{
@@ -393,17 +398,24 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   }
   const overview=button(tr('场地全景','Course overview'),()=>showCourseView(null));
   const testView=button('',()=>viewCourse({mode:'course'}));
-  const zoomIn=button('+',()=>sceneView.zoomPlaygroundCamera(.8),'v3-button v3-quiet');
-  const zoomOut=button('−',()=>sceneView.zoomPlaygroundCamera(1.25),'v3-button v3-quiet');
-  zoomIn.setAttribute('aria-label',tr('放大场景','Zoom in scene'));
-  zoomOut.setAttribute('aria-label',tr('缩小场景','Zoom out scene'));
-  zoomIn.title=tr('放大场景','Zoom in scene');zoomOut.title=tr('缩小场景','Zoom out scene');
-  const navigationHint=create('span',tr('拖动旋转 · 右键或 Shift 拖动平移 · 滚轮缩放',
-    'Drag to orbit · Right/Shift drag to pan · Scroll to zoom'),'v3-muted v3-scene-navigation-hint');
-  const fly=button(tr('自由飞行','Free flight'),async()=>{
-    await workbench.releaseViewInputs?.();
-    stopTracking();course.markView(null);sceneView.startPlaygroundFlight();
-    setCameraSource('free');
+  // The viewer owns a single navigation strip. Venue actions here resolve
+  // meaningful targets without coupling the renderer to project or UI state.
+  const unbindCourse=sceneView.bindCourseControls?.({
+    async enterFlight(){
+      const layer=state.layer;
+      await workbench.releaseViewInputs?.();
+      if(disposed||!layer||state.layer!==layer||workbench.stage!=='scene')return false;
+      if(!sceneView.startPlaygroundFlight())return false;
+      stopTracking();course.markView(null);
+      setCameraSource('free');
+      return true;
+    },
+    leftFlight(){if(camera.value==='free')setCameraSource('overview');},
+    fit(){
+      if(tracked&&trials.ready)return frameVehicle(true);
+      const id=course.state().previewId??state.config?.scenarioId;
+      return id?viewCourse({scenarioId:id}):showCourseView(null);
+    },
   });
   const clarityLabel=create('label',null,'v3-playground-observer-clarity');
   const clarity=create('input');clarity.type='checkbox';clarity.checked=true;
@@ -413,15 +425,6 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   clarity.style.cssText='width:16px;min-height:16px;margin:0;accent-color:var(--green)';
   clarityLabel.append(clarity,create('span',tr('清晰旁观','Clear observer')));
   clarity.addEventListener('change',()=>sceneView.setPlaygroundPresentation({observerClarity:clarity.checked}));
-  const flightControls=create('div',null,'v3-playground-fly-pad');
-  const flightDirections=[
-    ['forward','前','Forward'],['backward','后','Backward'],['left','左','Left'],['right','右','Right'],['up','上升','Ascend'],['down','下降','Descend'],
-  ];
-  for(const [id,zh,en] of flightDirections) flightControls.append(button(tr(zh,en),()=>sceneView.movePlaygroundCamera(id),'v3-button v3-quiet'));
-  flightControls.append(button(tr('退出自由飞行','Exit free flight'),()=>{
-    sceneView.stopPlaygroundFlight();if(camera.value==='free')setCameraSource('overview');
-  },'v3-button'));
-  flightControls.append(create('span',tr('拖动转头 · WASD 移动 · Q/E 升降 · 滚轮前后 · Esc 退出','Drag to look · WASD move · Q/E rise/lower · Scroll to move · Esc exit'),'v3-muted'));
   const mobileTrials=button(tr('场地测试','Course tests'),openTrials,'v3-button v3-mobile-trials');
   const views=button(tr('视角 ⌄','Views ⌄'),()=>toggleViews(views.getAttribute('aria-expanded')!=='true'),'v3-button v3-more-views');
   const extraViews=create('div',null,'v3-other-views');
@@ -430,14 +433,14 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     stageTools.classList.toggle('show-views',open);
   }
   toggleViews(false);
-  extraViews.append(overview,testView,locate,zoomIn,zoomOut,fly,clarityLabel);
+  extraViews.append(overview,testView,locate,clarityLabel);
   extraViews.addEventListener('click',event=>{
-    if(event.target.closest('button')&&![zoomIn,zoomOut].includes(event.target))toggleViews(false);
+    if(event.target.closest('button'))toggleViews(false);
   });
   stageTools.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&views.getAttribute('aria-expanded')==='true'){toggleViews(false);views.focus();}
   });
-  stageTools.append(badge,follow,views,mobileTrials,extraViews,navigationHint,flightControls);
+  stageTools.append(badge,follow,views,mobileTrials,extraViews);
   workbench.mounts.sceneActions?.append(stageTools);
 
   function closePreview() {
@@ -730,11 +733,12 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       zones:(network.zones??[]).map(({id,name})=>({id,name})),
       units:'metres',standards:network.standards};
   }
-  async function viewCourse({mode,scenarioId,zoneId,eyeM,targetM,observerClarity}={}) {
+  async function viewCourse({mode,scenarioId,zoneId,eyeM,targetM,observerClarity,observerFovDeg}={}) {
     if([mode,scenarioId,zoneId,eyeM||targetM].filter(Boolean).length>1||(eyeM===undefined)!==(targetM===undefined))throw projectError('INVALID_VIEW','Choose one observer mode, test area or coordinate pair.');
     if (!state.config) throw projectError('NO_PLAYGROUND',tr('请先选择一个场地。','Select a playground first.'));
-    if(observerClarity!==undefined){
-      sceneView.setPlaygroundPresentation({observerClarity});clarity.checked=observerClarity;
+    if(observerClarity!==undefined||observerFovDeg!==undefined){
+      const current=sceneView.setPlaygroundPresentation({observerClarity,observerFovDeg});
+      clarity.checked=current.observerClarity;
       if(!mode&&!scenarioId&&!zoneId&&eyeM===undefined&&targetM===undefined)
         return {presentation:sceneView.getPlaygroundPresentation()};
     }
@@ -832,6 +836,10 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   }
   return {
     vehicleSample,setGuidedLapStage,
+    setTestPicker(handler){
+      pickTest=handler;
+      course.setTestPicker(!!pickTest);
+    },
     subscribeVehicle(listener){
       vehicleListeners.add(listener);
       return ()=>vehicleListeners.delete(listener);
@@ -862,7 +870,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     observe,inspectCourse,viewCourse,resetStart,startTrial,finishTrial,readTrial,capture:cameraService.capture,captureRig:cameraService.captureRig,stream:cameraService.stream,
     injectCamera:cameraService.injectCamera,scanLidar:cameraService.scan,image:cameraService.image,
     dispose(){
-      disposed=true;vehicleListeners.clear();feedback.clear();
+      disposed=true;unbindCourse?.();vehicleListeners.clear();feedback.clear();
       offProject();offStage();offRuntimes();offPrimary();
       environment.dispose();conditionSets.dispose();rig.dispose();course.dispose();trialPanel?.dispose();trials.clear();
       closePreview();viewer.remove();closeFeeds();cameraService.dispose();

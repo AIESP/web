@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {runInNewContext} from 'node:vm';
 import {resolve} from 'node:path';
-import {createPacing} from '../web/wasm/pacing.mjs';
+import {createPacing,createLinkPacing,LINK_INTERVAL_MS} from '../web/wasm/pacing.mjs';
 import {createPlatformRuntime} from '../web/platform/runtime.js';
 import {createDefaultScene} from '../web/platform/catalog.js';
 import {createDeviceStorage} from '../web/platform/device-storage.js';
@@ -79,7 +79,7 @@ test('a confirmed low-level profile seals loading and Flash restore before boot'
   let loads=0,writes=0,boots=0,present=true;const messages=[],memory=new WebAssembly.Memory({initial:1});
   const wasm={memory,esp32sim_alloc:()=>128,esp32sim_free(){},esp32sim_new:()=>1,esp32sim_delete(){},esp32sim_set_jit(){},esp32sim_cpu_hz:()=>240000000,esp32sim_cycles:()=>0,esp32sim_insns:()=>0,esp32sim_boot:()=>{boots++;return 0;},esp32sim_out_take:()=>0,esp32sim_load:()=>{loads++;return 0;},esp32sim_flash_ptr:()=>4096,esp32sim_flash_len:()=>8192,esp32sim_flash_write:()=>{writes++;return 0;},esp32sim_c5_wifi_driver_compat:()=>0,esp32sim_c5_wifi_driver_compat_state:(_e,p)=>{if(!present)return 0;const b=new TextEncoder().encode(JSON.stringify(state()));new Uint8Array(memory.buffer).set(b,p);return b.length;}};
   class Channel {port1={};port2={postMessage(){}};}
-  const context={TextEncoder,TextDecoder,MessageChannel:Channel,ArrayBuffer,performance:{now:()=>0,timeOrigin:0},Date,setTimeout(){},postMessage:m=>messages.push(m),createPacing,createJitHost:()=>({imports:{}}),applyExperiments(){},WebAssembly:{instantiate:async()=>({instance:{exports:wasm}})}};
+  const context={TextEncoder,TextDecoder,MessageChannel:Channel,ArrayBuffer,performance:{now:()=>0,timeOrigin:0},Date,setTimeout(){},postMessage:m=>messages.push(m),createPacing,createLinkPacing,LINK_INTERVAL_MS,createJitHost:()=>({imports:{}}),applyExperiments(){},WebAssembly:{instantiate:async()=>({instance:{exports:wasm}})}};
   runInNewContext(source,context);const send=data=>context.onmessage({data});
   await send({op:'init'});await send({op:'create',board:'waveshare-c5-lcd273',flash_mb:32,psram_mb:8,appDirect:false,c5WifiDriverCompat:PROFILE});
   await send({op:'c5-driver-compat',profile:PROFILE,requestId:1});assert.equal(messages.at(-1).ok,true);
