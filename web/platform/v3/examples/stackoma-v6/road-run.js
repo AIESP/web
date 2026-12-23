@@ -1,10 +1,10 @@
-import {roadScenarioIds} from './road-run-ids.js';
+import {roadScenarioIds,roadScales} from './road-run-ids.js';
 import {prepareRoadRoute} from '../../playground/road-route.js';
 import {cornerRoute} from '../../playground/road-corners.js';
 import {mountainRoute} from '../../playground/road-mountain.js';
 import {brakeRoute} from '../../playground/road-brake.js';
 
-export {roadScenarioIds};
+export {roadScenarioIds,roadScales};
 export const roadSeries=Object.freeze({id:'road-series'});
 const prepared=new Map();
 export function roadRoute(id){
@@ -26,7 +26,7 @@ export function roadCriteria(course){
 const round=value=>Number(value.toFixed(4));
 export function roadPlan(course){
   if(course===roadSeries){
-    const vehicleScales=Object.fromEntries(roadScenarioIds.map(id=>[id,roadRoute(id).scale]));
+    const vehicleScales={...roadScales};
     const scales=new Set(Object.values(vehicleScales));
     return {scenarioIds:[...roadScenarioIds],caseCount:roadScenarioIds.length,transition:'reset-start',
       vehicleScales,vehicleScale:scales.size===1?[...scales][0]:null};
