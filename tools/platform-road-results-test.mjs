@@ -182,3 +182,41 @@ test('mixed-scale tests retain the measured native totals and wheel-based cleara
   s.vehicleScales['double-lane-change']=10;
   assert(!confirmedLap(s));
 });
+
+test('measured gates stay on the route and cannot lie ahead of the stopped vehicle',()=>{
+  for(const [i,change] of [
+    [2,r=>r.gates.at(-1).stationM=1000],
+    [2,r=>r.gates.at(-1).stationM=r.routeLengthM+.1],
+    [0,r=>r.routeLengthM=null],
+    [4,r=>r.stationM=6],
+    [1,r=>r.stationM=NaN],
+  ]){
+    const s=fixture(),r=s.results[i];
+    change(r);
+    assert(!confirmedLap(r));
+    assert(!confirmedLap(s));
+    assert(!roadReport(s).results[i].passed);
+  }
+  const stopped=fixture().results[2];
+  stopped.gates.at(-1).stationM=stopped.routeLengthM;
+  assert(stopped.stationM>stopped.routeLengthM&&confirmedLap(stopped),'A stop just past the finish is valid');
+});
+
+test('the final status must match the last recorded case after a JSON round trip',()=>{
+  const s=JSON.parse(JSON.stringify(fixture()));
+  s.currentResult.metrics=Object.fromEntries(Object.entries(s.currentResult.metrics).reverse());
+  assert(confirmedLap(s),'Field order and object identity do not affect the verdict');
+  for(const change of [
+    r=>r.metrics.stoppingGapM=1.75,
+    r=>r.gates[1].elapsedS+=.1,
+    r=>r.limits.maxStoppingGapM=1.8,
+    r=>r.totalSimTimeS+=.2,
+  ]){
+    const copy=structuredClone(s);
+    change(copy.currentResult);
+    assert(confirmedLap(copy.currentResult)&&confirmedLap(copy.results.at(-1)));
+    assert(!confirmedLap(copy));
+    assert.equal(roadReport(copy).reason,'incomplete-evidence');
+    assert.equal(lapEvidence(copy,zh)[0],'道路联测 · 结果待核实');
+  }
+});

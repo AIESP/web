@@ -98,12 +98,21 @@ function verifiedCase(s){
     s.checkpoints===ids.length&&s.gateCount===ids.length&&within(s.speedMps,.06)&&
     within(s.maxErrorM,s.maxAllowedErrorM)&&Number.isFinite(s.headingErrorDeg)&&within(Math.abs(s.headingErrorDeg),s.headingToleranceDeg)&&
     (s.scenarioId==='lead-braking'||within(s.fromFinishM,s.finishToleranceM))&&
-    Array.isArray(s.gates)&&s.gates.length===ids.length&&ids.every((id,i)=>{
+    positive(s.routeLengthM)&&positive(s.stationM)&&Array.isArray(s.gates)&&s.gates.length===ids.length&&ids.every((id,i)=>{
       const g=s.gates[i],prev=s.gates[i-1];
       return g?.id===id&&Number.isFinite(g.elapsedS)&&g.elapsedS>(prev?.elapsedS??0)&&g.elapsedS<=s.lapTimeS&&
-        Number.isFinite(g.stationM)&&g.stationM>(prev?.stationM??0)&&Number.isFinite(g.speedMps)&&g.speedMps>=0&&
-        Number.isFinite(g.offsetM)&&Math.abs(g.offsetM)<=s.maxErrorM;
+        Number.isFinite(g.stationM)&&g.stationM>(prev?.stationM??0)&&g.stationM<=s.routeLengthM&&g.stationM<=s.stationM&&
+        Number.isFinite(g.speedMps)&&g.speedMps>=0&&Number.isFinite(g.offsetM)&&Math.abs(g.offsetM)<=s.maxErrorM;
     })&&verifiedMetrics(s);
+}
+
+// The runner publishes the final receipt twice. JSON round trips preserve
+// its values and array order, but not object identity or field order.
+function sameReceipt(a,b){
+  if(a===b)return true;
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length&&keys.every(key=>Object.hasOwn(b,key)&&sameReceipt(a[key],b[key]));
 }
 
 export function confirmedRoad(s){
@@ -114,7 +123,7 @@ export function confirmedRoad(s){
     Array.isArray(results)&&results.length===n&&roadScenarioIds.every((id,i)=>s.scenarioIds[i]===id&&
       results[i]?.scenarioId===id&&verifiedCase(results[i])&&
       (!s.vehicleScales||s.vehicleScales[id]===results[i].vehicleScale))&&new Set(results.map(r=>r.trialId)).size===n&&
-    verifiedCase(s.currentResult)&&s.currentResult.scenarioId===s.currentScenarioId&&s.currentResult.trialId===results.at(-1).trialId&&
+    sameReceipt(s.currentResult,results.at(-1))&&
     ['totalSimTimeS','totalCourseDistanceM','nativeTotalDistanceM','samples'].every(key=>positive(s[key])&&
       Math.abs(results.reduce((sum,r)=>sum+r[key],0)-s[key])<.001);
 }
