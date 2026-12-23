@@ -1,6 +1,7 @@
 // Isolate the launcher and its asynchronous callbacks from the actual driver.
 // No guest commands are sent. Use v3-road-results-browser-check.js on real runs.
 async page=>page.evaluate(async()=>{
+  const {roadScenarioIds}=await import('./v3/examples/stackoma-v6/road-run-ids.js');
   const {mountLapUI}=await import('./v3/examples/stackoma-v6/lap-ui.js');
   const check=(ok,label)=>{if(!ok)throw Error(label);};
   const create=(tag,label,style)=>{
@@ -29,8 +30,8 @@ async page=>page.evaluate(async()=>{
   const ui=mountLapUI({bar,actions,workbench:{mounts:{sceneEmpty:scene}},create,button,lap,execute,tr:zh=>zh,project});
   try{
     const run=find('road-launch'),select=find('road-chooser'),single=find('road-start');
-    check(scene.contains(run)&&run.dataset.route==='road-series'&&select.value==='hairpin','Default to mountain and all roads');
-    check(select.options.length===7&&select.options[5].value==='circle-lap'&&select.options[6].value==='hairpin-turn','Separate flat practice');
+    check(scene.contains(run)&&run.dataset.route==='road-series'&&select.value===roadScenarioIds[0],'Default to first drive and all roads');
+    check(JSON.stringify(Array.from(select.options,o=>o.value))===JSON.stringify([...roadScenarioIds,'circle-lap','hairpin-turn']),'Separate flat practice');
     check(!ui.focusTest('not-a-road')&&ui.focusTest('grade-control')&&select.value==='grade-control'&&
       single.dataset.route==='grade-control'&&document.activeElement===single&&!calls.length,'Map focus cannot drive');
     ui.busy(true);run.click();single.click();
@@ -45,7 +46,7 @@ async page=>page.evaluate(async()=>{
     check(actions.contains(run)&&select.value==='s-bend','Keep the controls on the configured ground');
     const job=run.onclick();
     check(calls.at(-1).args.scenarioId==='road-series','Start the series from the same launcher');
-    const switching={scenarioId:'road-series',stage:'switching',active:true,caseIndex:0,results:[],progress:.2};
+    const switching={scenarioId:'road-series',stage:'switching',active:true,caseIndex:0,results:[],progress:1/roadScenarioIds.length};
     ui.update(switching);
     check(!find('lap-stop').disabled&&run.disabled,'Switching remains cancellable');
     await find('lap-stop').onclick();
@@ -59,6 +60,11 @@ async page=>page.evaluate(async()=>{
     const braking=find('road-line').textContent;
     check(braking.includes('18.44 m')&&braking.includes('最小净距 1.41 m')&&!braking.includes('35.00 m'),
       'Follow the lead vehicle without promising an end-of-lane target');
+    ui.update({scenarioId:'pedestrian-crosswalk',stage:'braking',active:true,vehicleScale:10,samples:225,
+      stationM:12.2,waitingForClearance:true,totalCourseDistanceM:12.2,metrics:{pedestrianTravelM:5.27,lineGapM:.91},speedMps:0,totalSimTimeS:14});
+    const crossing=find('road-line').textContent;
+    check(find('road-title').textContent.includes('停车让行'),'Stopped while waiting for pedestrian');
+    check(crossing.includes('距停止线 0.91 m')&&crossing.includes('行人已走 5.27 m'),'Keep waiting for the crosswalk to clear');
     ui.update({scenarioId:'s-bend',stage:'checking',active:true});
     ui.update({scenarioId:'s-bend',stage:'failed',active:false,reason:'link-down',driveIssued:false});
     const restore=find('lap-actions').querySelector('button.v3-primary:not([hidden])');

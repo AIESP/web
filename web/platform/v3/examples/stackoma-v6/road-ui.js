@@ -267,7 +267,8 @@ export function createRoadPanel({create,button,tr,controls,download}){
     const valid=!s.active&&confirmedLap(s);
     const count=(index+1)+'/'+rows.length,route=rows[index]?.label??lapTitle(s,tr);
     if(s.active){
-      const phase=s.stage==='driving'&&now?.vehicleScale?tr('场地 '+now.vehicleScale+'×',now.vehicleScale+'× course'):tr(...stages[s.stage]);
+      const phase=now?.waitingForClearance?tr('停车让行','Waiting for pedestrian'):
+        s.stage==='driving'&&now?.vehicleScale?tr('场地 '+now.vehicleScale+'×',now.vehicleScale+'× course'):tr(...stages[s.stage]);
       put(heading,[series?count:'',route,phase].filter(Boolean).join(' · '));
       const next=rows[index+1];
       const message=s.stage==='switching'&&next?tr('已停稳，即将重新定位到 ','Stopped. Resetting to ')+next.label:readings(now);

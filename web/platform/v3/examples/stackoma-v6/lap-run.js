@@ -236,7 +236,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         await Promise.all([serial(head,stopLine(stopCommand),true,9_000,cancel.signal),send(stopCommand)]);
         if(!sameRuntime())return false;
         wheelStopConfirmed=true;
-        let end=performance.now()+3500,holdingSince=null;
+        let end=performance.now()+3500,holdingSince=null,lastYieldPaint=-Infinity;
         while(sameRuntime()&&performance.now()<end){
           const s=sample();
           if(!onCourse(s)||s.recordingId!==trialId)return false;
@@ -248,6 +248,10 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
             // Never extend the initial stop deadline. Only stationary,
             // acknowledged wheels may wait for a crossing actor to clear.
             if(holdingSince===null){holdingSince=s.timeS;end=performance.now()+90000;}
+            if(!ops.signal.aborted&&performance.now()-lastYieldPaint>=180){
+              publish('braking',{wheelStopConfirmed,waitingForClearance:true});
+              lastYieldPaint=performance.now();
+            }
             if(s.timeS-holdingSince>course.clearanceTimeoutS){reason='crossing-incomplete';return true;}
           }else if(holdingSince!==null)return false;
           await wait(65);
