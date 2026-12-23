@@ -1,11 +1,10 @@
-import {roadScenarioIds} from './road-run-ids.js';
+import {roadScenarioIds,isTrafficStop} from './road-run-ids.js';
 
 import {roadTitles as titles} from './road-titles.js';
 const courseId=s=>s?.scenarioId??s?.plannedOnStart?.scenarioId;
 export const isRoadTest=s=>courseId(s)==='road-series'||roadScenarioIds.includes(courseId(s));
 export const lapTitle=(s,tr)=>tr(...(Object.hasOwn(titles,courseId(s))?titles[courseId(s)]:['路线测试','Driving test']));
 
-export const trafficStop=id=>id==='lead-braking'||id==='pedestrian-crosswalk';
 const gateIds={
   'straight-lane':['cruise-entry','cruise-mid','cruise-exit'],
   'pedestrian-crosswalk':['approach','crosswalk'],
@@ -140,7 +139,7 @@ function verifiedCase(s){
     s.totalCourseDistanceM>=s.lapDistanceM&&Number.isInteger(s.samples)&&s.samples>ids.length&&
     s.checkpoints===ids.length&&s.gateCount===ids.length&&within(s.speedMps,.06)&&
     within(s.maxErrorM,s.maxAllowedErrorM)&&Number.isFinite(s.headingErrorDeg)&&within(Math.abs(s.headingErrorDeg),s.headingToleranceDeg)&&
-    (trafficStop(s.scenarioId)||within(s.fromFinishM,s.finishToleranceM))&&
+    (isTrafficStop(s.scenarioId)||within(s.fromFinishM,s.finishToleranceM))&&
     positive(s.routeLengthM)&&positive(s.stationM)&&Array.isArray(s.gates)&&s.gates.length===ids.length&&ids.every((id,i)=>{
       const g=s.gates[i],prev=s.gates[i-1];
       return g?.id===id&&Number.isFinite(g.elapsedS)&&g.elapsedS>(prev?.elapsedS??0)&&g.elapsedS<=s.lapTimeS&&
@@ -242,7 +241,7 @@ export function roadMeasurements(s,tr){
     add('车道最小净距','Min lane margin',m.minLaneClearanceM,'m',3);
   }
   if(s.samples>0){
-    const braking=trafficStop(s.scenarioId);
+    const braking=isTrafficStop(s.scenarioId);
     add('最大横摆角速度','Peak yaw rate',m.maxYawRateDegS,'°/s');
     add('起步前最大转向角','Max steering at start',s.startWheelAngleDeg,'°',1);
     add(braking?'制动触发用时':'过线用时',braking?'Time to trigger':'Crossing time',s.lapTimeS,'s');

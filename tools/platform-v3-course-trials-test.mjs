@@ -283,3 +283,18 @@ test('ground chase follows yaw without importing chassis pitch or dropping orbit
   assert.ok(tunnel.eyeM[1]<4.2&&tunnel.eyeM[2]>0&&tunnel.targetM[2]<0);
   assert.equal(vehicleYaw({rotation:[Math.SQRT1_2,0,0,Math.SQRT1_2]}),null);
 });
+
+test('traffic chase keeps the stop line and pedestrian in view while preserving the low tunnel camera',()=>{
+  const pose={positionM:[0,0,0],rotation:[0,0,0,1]};
+  const plain=vehicleObserverView(pose,10,{chase:true});
+  const high=vehicleObserverView(pose,10,{chase:true,traffic:true});
+  assert.ok(high.eyeM[1]>plain.eyeM[1]&&high.eyeM[0]>0&&high.eyeM[2]>0);
+  assert.ok(high.targetM[2]<plain.targetM[2]);
+  const nextPose={positionM:[2,1,-5],rotation:[0,Math.SQRT1_2,0,Math.SQRT1_2]};
+  const turned=translatedObserverView(high,pose.positionM,nextPose.positionM,Math.PI/2);
+  const expected=vehicleObserverView(nextPose,10,{chase:true,traffic:true});
+  for(const key of ['eyeM','targetM'])turned[key].forEach((n,i)=>near(n,expected[key][i]));
+  const tunnel={chase:true,tunnel:true};
+  assert.deepEqual(vehicleObserverView(pose,9,tunnel),vehicleObserverView(pose,9,{...tunnel,traffic:true}));
+  assert.deepEqual(vehicleObserverView(pose,10),vehicleObserverView(pose,10,{traffic:true}));
+});

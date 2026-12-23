@@ -30,15 +30,14 @@ export function scaleVehicleSensor(sensor,vehicleScale=1) {
   return {...sensor,positionM:scalePosition(sensor.positionM,vehicleScale)};
 }
 
-// The observer follows translation only. Turning, rolling or pitching the body
-// must not disturb a user's orbit, zoom or pan. Local forward is -Z, up is +Y.
+// Heading around +Y, independent of pitch and roll. Local forward is -Z.
 export function vehicleYaw(pose){
   const [x,y,z,w]=pose?.rotation??[0,0,0,1];
   const a=2*(x*z+w*y),b=1-2*(x*x+y*y);
   return Math.hypot(a,b)>.001?Math.atan2(a,b):null;
 }
 
-export function vehicleObserverView(pose,vehicleScale=1,{spanM=.34,centerYM=.105,chase=false,tunnel=false}={}){
+export function vehicleObserverView(pose,vehicleScale=1,{spanM=.34,centerYM=.105,chase=false,tunnel=false,traffic=false}={}){
   if(!pose?.positionM?.every(Number.isFinite)||pose.positionM.length!==3)return null;
   const factor=normalizeVehicleScale(vehicleScale);
   const span=Math.max(.04,Math.min(40,spanM))*factor;
@@ -48,10 +47,14 @@ export function vehicleObserverView(pose,vehicleScale=1,{spanM=.34,centerYM=.105
     // Keep the camera over the driving lane through the switchback, with
     // room to see the road ahead. A lower eye fits under the tunnel roof.
     const s=Math.sin(yaw),c=Math.cos(yaw);
-    const lift=tunnel?Math.min(1.12*span,Math.max(.25,4.1-centerYM*factor)):1.43*span;
-    const eyeM=[targetM[0]+s*2.18*span,targetM[1]+lift,targetM[2]+c*2.18*span];
-    targetM[0]-=s*.45*span;
-    targetM[2]-=c*.45*span;
+    // Look over one shoulder at a crossing so the bonnet does not hide
+    // the pedestrian, the stop line or the rear of a braking lead car.
+    const overhead=traffic&&!tunnel;
+    const lift=tunnel?Math.min(1.12*span,Math.max(.25,4.1-centerYM*factor)):(overhead?2.42:1.43)*span;
+    const behind=(overhead?1.32:2.18)*span,side=overhead?.72*span:0,ahead=(overhead?.76:.45)*span;
+    const eyeM=[targetM[0]+s*behind+c*side,targetM[1]+lift,targetM[2]+c*behind-s*side];
+    targetM[0]-=s*ahead;
+    targetM[2]-=c*ahead;
     return {targetM,eyeM};
   }
   const side=1.28*span,behind=1.92*span;

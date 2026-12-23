@@ -4,3 +4,4 @@ export const roadScales=Object.freeze({
   'bridge-deck':10,'tunnel-entry':9,'s-bend':9,'double-lane-change':9,hairpin:10,
 });
 export const roadScenarioIds=Object.freeze(Object.keys(roadScales));
+export const isTrafficStop=id=>id==='lead-braking'||id==='pedestrian-crosswalk';

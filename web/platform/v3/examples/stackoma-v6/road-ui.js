@@ -1,6 +1,6 @@
 import {roadObjectives} from './road-titles.js';
-import {roadScenarioIds} from './road-run-ids.js';
-import {formatRoad as fmt,gateName,outcomeLabel,roadMeasurements,trafficStop} from './road-ui-results.js';
+import {roadScenarioIds,isTrafficStop} from './road-run-ids.js';
+import {formatRoad as fmt,gateName,outcomeLabel,roadMeasurements} from './road-ui-results.js';
 import {confirmedLap,isRoadTest,lapProblem,lapTitle,roadRows,roadVerdict} from '../../playground/lap-result.js';
 
 const put=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
@@ -108,7 +108,7 @@ export function roadReport(s){
         const controllers=feedback.controllers.map(({id,startTimeS,endTimeS,dropped})=>({id,startTimeS,endTimeS,dropped}));
         row.guidanceFeedback={controllers,maxSteerGapS,maxPoseGapMs};
       }
-      row.lapEndpoint=trafficStop(scenarioId)?'brake-trigger':'finish-line';
+      row.lapEndpoint=isTrafficStop(scenarioId)?'brake-trigger':'finish-line';
     }
     return row;
   });
@@ -177,7 +177,7 @@ export function createRoadPanel({create,button,tr,controls,download}){
     if(info.length)body.append(create('div',info.join(' · '),'v3-road-proof'));
     const limits=[];
     const add=(name,value,unit='m')=>{if(Number.isFinite(value))limits.push(name+' '+value+' '+unit);};
-    add(trafficStop(a.scenarioId)?tr('制动触发用时 ≤','Time to trigger ≤'):tr('过线用时 ≤','Time to finish ≤'),a.maxTimeS,'s');
+    add(isTrafficStop(a.scenarioId)?tr('制动触发用时 ≤','Time to trigger ≤'):tr('过线用时 ≤','Time to finish ≤'),a.maxTimeS,'s');
     add(tr('横偏 ≤','Offset ≤'),a.maxAllowedErrorM);
     add(tr('停车距终点 ≤','Stop offset ≤'),a.finishToleranceM);
     add(tr('朝向偏差 ≤','Heading error ≤'),a.headingToleranceDeg,'°');

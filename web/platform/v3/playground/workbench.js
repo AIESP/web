@@ -1,3 +1,4 @@
+import {isTrafficStop} from '../examples/stackoma-v6/road-run-ids.js';
 import {roadStopLabel} from '../examples/stackoma-v6/road-titles.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import {createPlaygroundScene} from './scene.js';
@@ -372,7 +373,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     if(chasing&&state.config?.id!=='ground')throw projectError('INVALID_VIEW',tr('随车转向只用于地面场地。','Chase view is available on the ground course.'));
     if(!state.body||!trials.ready)throw projectError('TRIAL_NOT_READY',tr('先装载载具并等待物理读数。','Load a vehicle and wait for a physics sample.'));
     const view=vehicleObserverView(state.body,state.config.vehicleScale,{...framing(),chase:chasing,
-      tunnel:state.config.scenarioId?.includes('tunnel')});
+      tunnel:state.config.scenarioId?.includes('tunnel'),traffic:isTrafficStop(state.config.scenarioId)});
     const version=trialVersion;
     await showCourseView(view);
     if(version!==trialVersion||!state.body)throw projectError('TRIAL_CHANGED',tr('载具或场地已变化。','Vehicle or course changed.'));

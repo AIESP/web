@@ -1,3 +1,4 @@
+import {isTrafficStop} from '../examples/stackoma-v6/road-run-ids.js';
 // Geometry is in course metres. Station and travelled distance are horizontal,
 // as in the guided trial's horizontalDistanceM. The plant drives the vehicle.
 const finite=Number.isFinite;
@@ -11,7 +12,7 @@ const invalid=()=>{throw new TypeError('Invalid road test path or acceptance cri
 
 export function prepareRoadRoute(route){
   const {pathM,gates,scale,maxOffsetM,maxTimeS,headingToleranceDeg,finishToleranceM}=route;
-  const trafficStop=route.id==='lead-braking'||route.trafficStop===true;
+  const trafficStop=isTrafficStop(route.id)||route.trafficStop===true;
   if(!Array.isArray(pathM)||pathM.length<2||!pathM.every(point=>vector(point,3))||
       ![scale,maxOffsetM,maxTimeS,headingToleranceDeg].every(positive)||
       !(trafficStop?typeof route.createJudge==='function':positive(finishToleranceM)))invalid();
