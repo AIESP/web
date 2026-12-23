@@ -1,6 +1,5 @@
 // Credentials belong to this closure, never to project documents or Rust state.
-import {lapEvidence,lapModelNote} from '../playground/lap-result.js';
-import {roadScenarioIds} from '../examples/stackoma-v6/road-run-ids.js';
+import {isRoadTest,lapEvidence,lapModelNote} from '../playground/lap-result.js';
 import {thinkingParameters} from './thinking.js';
 import {requestDiagnostic} from './request-diagnostic.js';
 const LIMIT=2*1024*1024;
@@ -206,8 +205,7 @@ function toolContent(message,images,chinese){
   if(['playground_lap_run','playground_lap_status','playground_lap_stop'].includes(message.name)&&!message.isError){
     let lap;
     try{lap=JSON.parse(message.content)?.value;}catch{/* Preserve incomplete receipts unchanged. */}
-    const id=lap?.scenarioId??lap?.plannedOnStart?.scenarioId;
-    if(id==='road-series'||roadScenarioIds.includes(id)){
+    if(isRoadTest(lap)){
       const note=lapModelNote(lap,chinese);
       if(note)return message.content+'\n'+note;
     }
