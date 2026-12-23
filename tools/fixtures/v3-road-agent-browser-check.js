@@ -61,9 +61,12 @@ async page=>{
       return events;
     }
     const query=await run('Stackoma 能跑一圈吗？先别发车。',[[status,{}],search,[null,'已检查条件，尚未启动。']]);
-    check(query[1].content.includes('road-series')&&query[1].content.includes('道路联测'),'No scoped readiness evidence');
-    if(readiness['road-series']==='old-firmware')
-      check(query[1].content.includes('old-firmware')&&query[1].content.includes('PARK'),'Old firmware warning missing');
+    const scoped=JSON.parse(query[1].content.split('\n')[0]).value;
+    check(scoped.stage==='idle'&&scoped.plannedOnStart?.scenarioId==='road-series'&&query[1].content.includes('尚未发车'),
+      'No scoped readiness evidence');
+    if(readiness['road-series']==='old-firmware'){
+      check(!scoped.canStart&&scoped.block==='old-firmware'&&query[1].content.includes('驻坡'),'Old firmware warning missing');
+    }else check(scoped.canStart&&query[1].content.includes('道路联测'),'Road series instructions missing');
     const preview=await run('只预览山地发卡弯，不改起点。',[
       [view,{scenarioId:'hairpin-turn'}],[view,{scenarioId:'hairpin'}],['playground_status',{scope:'selection'}],
       search,[null,'仅预览山地发卡弯。']]);
@@ -87,6 +90,10 @@ async page=>{
       'The drive was not bound to the requested road series');
     check(await page.locator('.v3-check-warning').count()===1&&!await page.locator('.v3-lap-receipt').count(),
       'Unverified reply presented as a measured result');
+    if(readiness['road-series']==='old-firmware'){
+      const blocked=await run('让 Stackoma 跑一圈',[[status,{}],[drive,{scenarioId:'road-series'}],[null,'旧固件不支持坡道测试。']],drive,'unverified');
+      check(blocked[2].content.includes('canStart=false'),'An incompatible project must never reach the driver');
+    }
     const interrupted=await run('立即停止道路联测',[[stop,{scope:'lap'}],[status,{}],[null,'当前没有运行中的测试。']],stop,'unverified');
     check(interrupted[1].content.includes('no-active-lap'),'An idle stop must not claim a verified wheel stop');
     const after=await project(),last=await call(status);

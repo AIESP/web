@@ -23,7 +23,9 @@ const tr=zh=>zh;
 test('explicit drives bind one route in both languages, including both named practice areas',()=>{
   const prompts={
     'road-series':['让 Stackoma 跑一圈','让小车在原来的场地跑一圈，完成多个 case','执行道路联测','跑完整套道路测试',
-      'Drive one lap with Stackoma.','Run the road tests and report the results.','Run road-series'],
+      'Drive one lap with Stackoma.','Run the road tests and report the results.','Run road-series',
+      '跑一圈，检查是否通过。','跑一圈试试，汇报每个 case 的用时','跑一圈，告诉我用了多少秒',
+      '跑一圈，包含发卡弯、连续 S 弯、双移线、坡道起步和前车急刹','Run the road tests and report how long each took.'],
     hairpin:['跑个发卡弯','带小车跑一次山路发夹弯','试试盘山公路发卡弯','Drive the mountain hairpin','Run a hairpin turn'],
     's-bend':['跑一下连续 S 弯','让车试跑 S 形弯','Run an S-bend','Drive the S curve'],
     'double-lane-change':['跑一次麋鹿测试','测试双移线','Run double-lane-change','Try the moose test'],
@@ -45,7 +47,7 @@ test('queries, explanations, planning, negative language and quoted actions are 
   for(const prompt of [
     'Stackoma 能跑一圈吗？','只问跑一圈需要什么条件','解释一下 Stackoma 跑一圈会做什么','查一下 S 弯跑过没有',
     '告诉我怎么跑坡道起步','展示上次跑一圈的成绩','上次跑发卡弯的结果','前车急刹的停车距离是多少',
-    '跑一圈是什么意思','先别让小车跑一圈','让小车跑一圈，保留原配置，先别发车','“跑个发卡弯”',
+    '跑一圈是什么意思','跑一圈是几个 case','只想了解跑一圈有什么作用','跑一圈的测试报告','先别让小车跑一圈','让小车跑一圈，保留原配置，先别发车','“跑个发卡弯”',
     '只预览发卡弯，不要改起点','帮我看一下小车跑一圈的路线','跑一次山路发夹弯对向会车','跑个发卡弯和 S 弯',
     'Give an example of how to run a lap.','Do not run the road tests.','Can you drive through the hairpin?',
     'Where does the hill start test run?','What was the time on the last lap?','Check the road series progress',
@@ -55,6 +57,8 @@ test('queries, explanations, planning, negative language and quoted actions are 
     const f=taskFocus(prompt);
     assert(!f.driveRequested&&!f.stopOnly&&!f.setupOnly,prompt);
   }
+  for(const text of ['请跑多个 case','跑全套测试','Run the unit test suite','Add a circle to the model'])
+    assert(!taskFocus(text).lap,text);
   assert(taskFocus('给小车写一段跑一圈的代码').source);
   for(const prompt of ['停止道路联测','立即停车','Stackoma，停下','Stop the road tests','Cancel the current lap']){
     const f=taskFocus(prompt);
@@ -157,6 +161,9 @@ test('a preview cannot move the vehicle and a setup applies one requested ground
     assert.deepEqual(f.receipts.filter(r=>!r.ok).map(r=>r.error.code),['WRONG_START_AREA','WRONG_START_AREA','START_ALREADY_SET']);
     assert(f.requests.every(r=>!r.tools.some(name=>name!==configure&&changes.includes(name))),prompt);
   }
+  const locked=harness(t,[[configure,{id:'ground',scenarioId:'hairpin',conditionSet:'rain'}],[configure,area('hairpin')]]);
+  assert.equal((await (await locked.open()).run('只设置山地发卡弯起点，保持当前天气。')).status,'completed');
+  assert.deepEqual(locked.calls,[[configure,area('hairpin')]]);
   const f=harness(t,[[view,{scenarioId:'hairpin-turn'}],[view,{scenarioId:'hairpin'}],['tool_search',{names:changes}]]);
   const session=await f.open();
   assert.equal((await session.run('只预览发卡弯，别移动车辆')).status,'completed');
@@ -201,9 +208,26 @@ test('a model claim, an incomplete series or a previous pass cannot verify this 
   assert(check().warning);
   record(run,value);
   assert(!check()?.warning);
+  assert(reviewChecks(op,'道路联测全部通过。',tr).warning);
   const stopping={prompt:'停车'};
   recordCheck(stopping,{name:stop,ok:true,stage:'executed',value:{requested:true}});
   assert(reviewChecks(stopping,'已停稳。',tr).warning);
   recordCheck(stopping,{name:stop,ok:true,stage:'executed',value:{requested:true,stopped:true,wheelStopConfirmed:true,simulationPaused:true}});
   assert(!reviewChecks(stopping,'已停稳。',tr)?.warning);
+});
+
+test('a reported firmware block survives resume and cannot be worked around by starting or replacing the project',async t=>{
+  const args={scenarioId:'road-series'};
+  const f=harness(t,[[status,{}],[run,args,16200],['tool_search',{names:changes}]],{execute:()=>({
+    stage:'idle',available:false,block:'old-firmware',canStart:false,plannedOnStart:args,
+  })});
+  const first=await f.open();
+  const paused=await first.run('跑一圈',workbenchUsageOptions({pauseEveryTokens:16000}));
+  assert.equal(paused.status,'paused');
+  first.dispose();
+  const next=await f.open();
+  assert.equal((await next.resume(paused.checkpoint)).status,'completed');
+  assert.deepEqual(f.calls,[[status,args]]);
+  assert.match(f.receipts[1].error.message,/canStart=false/);
+  assert(f.requests.every(r=>!r.tools.some(name=>name!==run&&changes.includes(name))));
 });

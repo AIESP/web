@@ -47,8 +47,10 @@ export function reviewChecks(operation,output,tr){
   const focus=taskFocus(operation.prompt);
   if(focus.lap){
     const claimsPass=/(?:测试|联测|路测|各项|全部|五项|[1-5] 项|发[夹卡]弯|[sＳ] 弯|项目|路线|本次|本轮|跑一圈|已)(?:均|全部|都|已|成功)*通过(?!时|后|才)|\b(?:passed|completed successfully)\b/i.test(output);
+    const claimsSeries=/(?:道路联测|[五5]项(?:测试)?)(?:均|全部|都|已|成功)*通过|\b(?:road series|all (?:five|5) (?:cases|tests)) (?:have |has )?passed\b/i.test(output);
     const verified=focus.driveRequested?operation.verifiedDrive:operation.verifiedHistory;
-    if((focus.driveRequested||claimsPass)&&(!verified||focus.routeId&&verified!==focus.routeId))
+    if((focus.driveRequested||claimsPass)&&(!verified||focus.routeId&&verified!==focus.routeId)||
+        claimsSeries&&verified!=='road-series')
       return {warning:true,label:tr('本次路线测试未验证通过','Driving test not verified'),
         message:tr('未取得所请求路线的完整通过记录。请核对上方实测结果和停车状态。',
           'No complete pass was verified for the requested route. Check the measurements and stop status above.')};

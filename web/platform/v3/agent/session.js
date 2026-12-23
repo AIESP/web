@@ -3,7 +3,7 @@ import {createCoreClient} from './core-client.js';
 import {normalizeControllerContext,scopeControllerCall,controllerScopeInstructions} from './controller-scope.js';
 import {createToolDiscovery,taskFocus,requestsSketchStl} from './tool-discovery.js';
 import {taskInstructions} from './task-instructions.js';
-import {roadCallError,roadToolAllowed} from './road-intent.js';
+import {recordRoadReceipt,roadCallError,roadToolAllowed} from './road-intent.js';
 import {safeDiagnostic} from './request-diagnostic.js';
 import {hasPartRead} from './model-steps.js';
 import {createPartReview,partAdvice} from './part-review.js';
@@ -289,8 +289,8 @@ export async function createAgentSession({registry,getContext,getControllerConte
             ' Check run_read. If configured, load the requested image with firmware_load (source "build" for the current build) before starting. Do not repeat run_start without a change.'}};
         }
         result=redact(result);
+        recordRoadReceipt(task,result);
         if(result.ok){
-          if(call.name==='playground_configure')task.configured=true;
           const value=result.value;
           if(call.name==='project_read_file'&&value?.startLine===1&&value.truncated===false&&typeof value.content==='string')task.pendingReads.set(value.path,value.content);
           if(result.stage==='applied'&&Array.isArray(value?.files)){
@@ -426,10 +426,7 @@ export async function createAgentSession({registry,getContext,getControllerConte
       // Remain strict on restored tasks, even when a new edit is model-only.
       task.sourceOnly=false;
       task.route=taskFocus(coreSaved.config?.prompt??'');
-      task.drove=(saved.toolReceipts||[]).some(({result})=>
-        result?.name==='playground_lap_run'&&result.error?.code!=='DRIVE_NOT_REQUESTED');
-      task.askedStop=(saved.toolReceipts||[]).some(({result})=>result?.name==='playground_lap_stop');
-      task.configured=(saved.toolReceipts||[]).some(({result})=>result?.name==='playground_configure'&&result.ok);
+      for(const {result} of saved.toolReceipts||[])recordRoadReceipt(task,result);
       trackDependencies(task,(saved.toolReceipts||[]).map(item=>item.result));
       const captured=coreSaved.config&&Object.hasOwn(coreSaved.config,'controllerContext');
       task.controllerContextProvided=!!captured||typeof getControllerContext==='function';
