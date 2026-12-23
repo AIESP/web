@@ -24604,8 +24604,8 @@
     },
     {
       "path": "tools/fixtures/v3-shared-viewport-browser-check.js",
-      "sha256": "5d829c3c5ffb6fba635f6c04506c88950a950771b58b00479556e237c14138cc",
-      "bytes": 9573,
+      "sha256": "c89845484f51424b66538900e6976337410bd979bb8f60908f0c27ccb2e77e14",
+      "bytes": 10281,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "307ddee1e282b23dd52ff4cc3a35bc4d96f45a92e50c2456a60c41954e94c1c3"
@@ -46257,8 +46257,8 @@
     },
     {
       "path": "web/platform/v3/workbench.css",
-      "sha256": "694fd12b5282e53aedc1769a963ea9d038bba9e0605de4891f0462f082a22d8b",
-      "bytes": 92676,
+      "sha256": "8ceb472485a0e9ffd06db0c8cf1eaba388058fe85a823b8fc9fb0c1616c868fe",
+      "bytes": 92906,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "9e3169836d74fd189510c3469a4a9d7a727baa90cf8d1433b76dfb3276765341"

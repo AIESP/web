@@ -57,7 +57,16 @@ body[data-workbench-version="3"] .v3-workspace{grid-column:3;position:relative;t
   .v3-dock-mount .dv-tabs-container .dv-tab.dv-active-tab,
   .v3-ai-tab[aria-selected=true]{border-bottom:3px solid Highlight}
 }
-.v3-dock-mount .dv-groupview{border:1px solid #e0e7df;border-radius:6px;overflow:hidden}.v3-dock-mount .dv-sash{z-index:15}.v3-panel-content{width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;background:#fff}.v3-panel-content>div,.v3-panel-content>section{height:100%;min-height:0;min-width:0}.v3-panel-parking{display:none!important}
+/* Dockview sizes its overlay from the whole group before measuring the content.
+   Borders shrink the settled box and can leave the WebGL buffer two pixels too large. */
+.v3-dock-mount .dv-groupview {
+  border:0;
+  border-radius:0;
+  outline:1px solid var(--line,#e0e7df);
+  outline-offset:-1px;
+  overflow:hidden;
+}
+.v3-dock-mount .dv-sash{z-index:15}.v3-panel-content{width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;background:#fff}.v3-panel-content>div,.v3-panel-content>section{height:100%;min-height:0;min-width:0}.v3-panel-parking{display:none!important}
 /* One compact action strip lives in the upper Dockview tab bar, never in a separate title row. */
 .v3-dock-mount .v3-dock-header-actions{display:flex;align-items:center;min-width:0;height:100%}
 .v3-dock-mount .v3-dock-header-actions .v3-dock-toolbar{display:flex;align-items:center;gap:3px;min-height:0;height:100%;padding:0 4px;border-left:1px solid #e2e8e1;flex:none}

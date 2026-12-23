@@ -15,8 +15,15 @@ async page=>{
       const {x,y,width,height}=el.getBoundingClientRect();
       return [x,y,width,height].map(Math.round).concat(getComputedStyle(el).borderRadius);
     };
+    // Dockview moves the same WebGL canvas through a temporary overlay.
+    // Equal CSS boxes alone can hide a stale buffer that gets resampled.
+    const canvas=node.querySelector('#scene-mount>canvas:not(.flat-display)');
+    const ratio=Math.min(window.devicePixelRatio||1,2);
+    const expected=[canvas.clientWidth,canvas.clientHeight].map(n=>Math.floor(n*ratio));
+    const buffer=[canvas.width,canvas.height];
+    if(buffer.some((n,i)=>n!==expected[i]))throw Error('WebGL buffer '+buffer+' does not match the displayed viewport '+expected);
     return {
-      header:rect('.v3-viewport-header'),stage:rect('.device-stage'),mount:rect('#scene-mount'),
+      buffer,header:rect('.v3-viewport-header'),stage:rect('.device-stage'),mount:rect('#scene-mount'),
       canvas:rect('#scene-mount>canvas:not(.flat-display)'),observer:rect('.viewer-observer-controls'),
       controls:Array.from(node.querySelectorAll('button[data-view-action]')).filter(e=>e.getClientRects().length).map(e=>e.dataset.viewAction),
     };
@@ -48,6 +55,8 @@ async page=>{
   const first=await camera(),device=await snapshot();
   check(first.fov===52,'Device lens updated');
   const original=await page.locator('#scene-mount>canvas:not(.flat-display)').elementHandle();
+  // Opening Parts adds a tab on a fresh project. Test the first paint before
+  // another tab click or a window resize can correct the drawing buffer.
   await page.locator('.v3-viewport-parts').click();
   await ready(()=>document.querySelector('[data-resource="models"][aria-pressed="true"]')&&aiespWorkbench.stage==='models');
   await settle();
