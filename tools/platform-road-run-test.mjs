@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepareRoadRoute,createRoadMonitor,roadSteering} from '../web/platform/v3/playground/road-route.js';
+import {prepareRoadRoute,createRoadMonitor,roadSteering,maxSteeringAngleDeg} from '../web/platform/v3/playground/road-route.js';
 import {roadScenarioIds,roadRoute,seriesResult} from '../web/platform/v3/examples/stackoma-v6/road-run.js';
 import {createStackomaLap,legacyStackomaLap} from '../web/platform/v3/examples/stackoma-v6/lap-run.js';
 import {STACKOMA_V6_ASSEMBLY_SHA} from '../web/platform/v3/examples/stackoma-v6/products.js';
@@ -186,4 +186,19 @@ test('an explicit stop during initial observation cancels the group before eithe
     assert.equal(receipt.results.length,1);assert(!receipt.driveIssued&&!receipt.passed&&!receipt.stopped);
     assert.equal(driver.activeStage,null);assert.equal(driver.stop().reason,'no-active-lap');
   }finally{driver.dispose();}
+});
+
+test('a flat start checks all four actual axles, independent of wheel spin and chassis heading',()=>{
+  const heading=2.9;
+  const axle=(steer,spin)=>{
+    const h=(heading+steer)/2,s=spin/2;
+    return [Math.cos(h)*Math.sin(s),Math.sin(h)*Math.cos(s),-Math.sin(h)*Math.sin(s),Math.cos(h)*Math.cos(s)];
+  };
+  const rotation=axle(0,0);
+  const wheels=['wheel-rf','wheel-lf','wheel-lr','wheel-rr'].map((id,i)=>({id,rotation:axle(0,i*1.7)}));
+  assert(maxSteeringAngleDeg({rotation,wheels})<1e-6);
+  wheels[1].rotation=axle(35*Math.PI/180,1.2);
+  assert(Math.abs(maxSteeringAngleDeg({rotation,wheels})-35)<1e-6);
+  assert.equal(maxSteeringAngleDeg({rotation,wheels:wheels.slice(1)}),null);
+  wheels[1].rotation=[0,1,1,0];assert.equal(maxSteeringAngleDeg({rotation,wheels}),null);
 });
