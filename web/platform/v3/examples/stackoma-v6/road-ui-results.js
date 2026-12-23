@@ -140,14 +140,14 @@ export function roadMeasurements(s,tr){
   const rows=[],m=s.metrics??{};
   const add=(zh,en,n,unit='m',digits)=>{if(Number.isFinite(n))rows.push([tr(zh,en),formatRoad(n,unit,digits)]);};
   if(s.scenarioId==='lead-braking'){
-    add('制动响应','Response',m.reactionTimeS,'s');
+    add('制动响应','Response',m.reactionTimeS,'s',3);
     add('停车净距','Final clearance',m.stoppingGapM);
     add('制动距离','Braking distance',m.brakingDistanceM);
     add('触发车速','Trigger speed',m.triggerSpeedMps,'m/s');
     add('触发净距','Trigger clearance',m.triggerGapM);
     add('前车触发时车速','Lead speed at trigger',m.leadSpeedMps,'m/s');
     add('发出停车指令用时','Stop command delay',m.stopCommandDelayS,'s',3);
-    add('制动至停稳','Time to stop',m.stoppingTimeS,'s');
+    add('制动至停稳','Time to stop',m.stoppingTimeS,'s',3);
     add('最小净距','Min clearance',m.minGapM);
     if(typeof m.collision==='boolean')rows.push([tr('碰撞','Collision'),m.collision?tr('是','Yes'):tr('否','No')]);
   }else if(s.scenarioId==='grade-control'||s.scenarioId==='hairpin'){
@@ -156,7 +156,7 @@ export function roadMeasurements(s,tr){
     add('全程最大溜车','Peak rollback incl. stop',m.rollbackM,'m',3);
     add('起步溜车','Launch rollback',m.launchRollbackM,'m',3);
     add('轮心到标线最小距离','Min wheel-centre to marking',m.minWheelCentreClearanceM,'m',3);
-    add('驻坡','Hold',m.holdS,'s');
+    add('驻坡','Hold',m.holdS,'s',3);
     add('坡度','Grade',m.gradePct,'%');
   }else if(s.scenarioId==='s-bend'){
     add('车道最小净距','Min lane margin',m.minLaneClearanceM,'m',3);

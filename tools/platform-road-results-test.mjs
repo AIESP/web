@@ -57,7 +57,7 @@ test('a complete series reports only its own stop, gates and simulated measureme
   assert.deepEqual(rows.map(r=>r.scenarioId),s.scenarioIds);
   assert(rows.every(r=>r.outcome==='passed'));
   assert.match(rows[0].detail,/爬升 4.54 m.*回转角 179.4°/);
-  assert.match(rows[4].detail,/制动响应 0.22 s.*停车净距 0.55 m/);
+  assert.match(rows[4].detail,/制动响应 0.220 s.*停车净距 0.55 m/);
   assert.match(lapReadings(s,en).flat().join(' '),/Total sim time 120.00 s.*Total course distance 101.00 m/);
   assert.match(lapReadings(s.results[4],en).flat().join(' '),/Trigger speed 1.17 m\/s.*Time to trigger/);
   assert(!lapReadings(s.results[4],en).flat().join(' ').includes('From finish'));
@@ -77,6 +77,14 @@ test('a complete series reports only its own stop, gates and simulated measureme
   assert.equal(report.results[1].startWheelAngleDeg,1.25);
   assert.deepEqual(report.results[1].guidanceFeedback,timing);
   assert(!JSON.stringify(report).includes('private'));
+});
+
+test('braking and hill hold times preserve measured milliseconds',()=>{
+  const s=fixture();
+  s.results[4].metrics.reactionTimeS=.155;
+  s.results[0].metrics.holdS=1.025;
+  assert.match(lapEvidence(s,zh).join(' '),/制动响应 0.155 s/);
+  assert.match(lapReadings(s.results[0],en).flat().join(' '),/Hold 1.025 s/);
 });
 
 test('no missing, duplicated, stale, contradictory or out-of-range evidence can certify the series',()=>{
