@@ -134,14 +134,14 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     return services.execute('playground_reset_start');
   }
   let repositioning=false;
-  async function resetStart(assertCurrent){
+  async function resetStart(assertCurrent,trafficProfile){
     if(trials.recording)throw projectError('TRIAL_IN_PROGRESS',tr('请先结束当前记录。','Finish recording first.'));
     if(repositioning)throw projectError('TRIAL_BUSY',tr('载具正在回到起点。','Returning to start.'));
     repositioning=true;
-    try{return await reposition(assertCurrent);}
+    try{return await reposition(assertCurrent,trafficProfile);}
     finally{repositioning=false;}
   }
-  async function reposition(assertCurrent){
+  async function reposition(assertCurrent,trafficProfile){
     const {config,vehicleControllerId:id}=state;
     if(!config?.scenarioId||!id||!trials.ready)throw projectError('TRIAL_NOT_READY',tr('请先设置起点并装载载具固件。','Set a start and load vehicle firmware.'));
     const runtime=services.runtimes.get(id),version=trialVersion;
@@ -149,7 +149,9 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       assertCurrent?.();
       if(version!==trialVersion||runtime!==services.runtimes.get(id))throw projectError('TRIAL_CHANGED',tr('载具或场地已变化。','Vehicle or course changed.'));
     };
-    const receipt=await services.runtimes.resetPlaygroundStart(id,{id:config.id,scenarioId:config.scenarioId},check);
+    const expected={id:config.id,scenarioId:config.scenarioId};
+    if(trafficProfile!==undefined)expected.trafficProfile=trafficProfile;
+    const receipt=await services.runtimes.resetPlaygroundStart(id,expected,check);
     check();
     interruptTrial('reposition');
     if(receipt.source==='rigid-body-course')ingestSystem(await runtime.readProductSystem(),id);

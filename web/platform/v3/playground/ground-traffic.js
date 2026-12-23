@@ -482,21 +482,28 @@ function resolveScenario(network, scenarioId, scenario) {
   return {id:definition.id ?? scenarioId,kind,zone,definition};
 }
 
-export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0}={}) {
+export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0,crosswalk=null}={}) {
   if (!network || !Number.isFinite(timeS) || timeS<0) throw invalid('Traffic targets need a network and nonnegative time.');
   const selected = resolveScenario(network,scenarioId,scenario);
   const {zone,kind,definition} = selected;
   const leader = selected.id==='lead-braking' && kind==='lead-brake' ? createClosingLeader() : null;
   let template = leader ?? templates[kind];
+  if(crosswalk){
+    if(selected.id!=='pedestrian-crosswalk'||kind!=='pedestrian')throw invalid('A crossing needs the pedestrian exercise.');
+    const startX=crosswalk.startX-crosswalk.laneX,endX=crosswalk.endX-crosswalk.laneX,speed=1.35;
+    template={durationS:(endX-startX)/speed,
+      sample:t=>[crossingPerson('crossing-pedestrian',t,{startX,endX,speed})]};
+  }
   if (kind==='train-crossing') template = createTrainTemplate(network,zone);
   if (kind==='oncoming-vehicle') template = createOncomingTemplate(network,zone);
   const {yaw,origin} = zone && template ? trafficFrame(network,zone,definition) : {yaw:0,origin:[0,0,0]};
+  if(crosswalk)origin[2]=crosswalk.crossingZ;
   if(kind==='cross-traffic' && zone.junction){
     const cross=network.roads.find(item=>item.id===zone.junction.cross[0]);
     // Eastbound crossing traffic follows the right-hand lane, off the centre line.
     if(cross?.bidirectional)origin[2]+=cross.laneWidthM/2;
   }
-  const triggerDistanceM = clamp(definition?.triggerDistanceM ?? (leader?19:32),5,100);
+  const triggerDistanceM = crosswalk?8.3:clamp(definition?.triggerDistanceM ?? (leader?19:32),5,100);
   let currentTimeS = timeS, triggerTimeS = null;
 
   function snapshot() {
@@ -548,7 +555,8 @@ export function createGroundTraffic({network,scenarioId=null,scenario,timeS=0}={
     if (template && (triggerTimeS===null || leader) && vehiclePositionM) {
       const relative = vehiclePositionM.map((value,index)=>value-origin[index]);
       const local = rotate(relative,-yaw);
-      const approaching=leader?Math.abs(local[0])<1.75 && local[2]>12:local[2]>=-8;
+      const approaching=crosswalk?local[2]>0 && Math.abs(local[0])<crosswalk.laneRight-crosswalk.laneX:
+        leader?Math.abs(local[0])<1.75 && local[2]>12:local[2]>=-8;
       if (triggerTimeS===null && approaching && Math.hypot(local[0],local[2])<=triggerDistanceM && Math.abs(local[1])<=3) {
         triggerTimeS = currentTimeS;
       }
