@@ -31397,8 +31397,8 @@
     },
     {
       "path": "tools/platform-pages-publication-test.mjs",
-      "sha256": "249af189ca4affa44625bc8fbe3fdb0dabfe38c4689cfcf91238eb8e1ef52e7a",
-      "bytes": 35501,
+      "sha256": "bae99b4fac9e976711e5d73ff7c97145ec5446851ac72114fc2c4da847cfb000",
+      "bytes": 35710,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "e299457b80bd02ed8687504bf0f55c9e2f191949c90422ae08027b089b462d5a"
