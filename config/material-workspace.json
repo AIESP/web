@@ -31931,8 +31931,8 @@
     },
     {
       "path": "tools/platform-v3-course-trials-test.mjs",
-      "sha256": "9c2567ce8d8b16416147a46cfdce592d3d3410753bea50a886516d92449a6084",
-      "bytes": 14743,
+      "sha256": "0eef7d2a6f4faed2ebdffa0831b34cfcf9032836cfd0782bac554527e72f3dc4",
+      "bytes": 15738,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "eb56510fc2ab17bb750e9dfc13b89797237ba1797a5cab4c1593612058dde755"
@@ -45421,8 +45421,8 @@
     },
     {
       "path": "web/platform/v3/playground/vehicle-scale.js",
-      "sha256": "7784aceb1969c5bcb94684c5448e355ad5b327700a73967e7f4cf1bdf7bb0b6f",
-      "bytes": 5025,
+      "sha256": "071eab4616ca554182594a3c39322dc8383db0f10a842728b51d798919ee37de",
+      "bytes": 5251,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "143545442a535fed7993537f1dd327bfa2a2d9dc52b93a717a34b150b4a256c8"
@@ -45497,8 +45497,8 @@
     },
     {
       "path": "web/platform/v3/playground/workbench.js",
-      "sha256": "37b8d98895570be00d4e171e794e23eda8b914d334a58cf97d80015f55d3e896",
-      "bytes": 54032,
+      "sha256": "da043b964f7b8e2db79649dad026c0e006f2a4949fc5c22c6bb35e424abc30b4",
+      "bytes": 54150,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "a8b8811567d73afb23b47ec1ff6fdbf10166e196418c366ddc75af7ea07f3545"
