@@ -21,7 +21,10 @@ const fail=(code,message)=>{throw projectError(code,message);};
 const magnitude=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 const horizontal=(a,b)=>Math.hypot(a[0]-b[0],a[2]-b[2]);
 const finiteOrNull=value=>Number.isFinite(value)?value:null;
-const MAX_POINTS=2048,MAX_RUNS=8;
+// Keep a complete set of road tests available for independent inspection,
+// plus room for single-case retries. Each run still caps its stored points.
+export const TRIAL_HISTORY_LIMIT=12;
+const MAX_POINTS=2048;
 
 export function trialSample({timeS,body,voltageV}) {
   if(!Number.isFinite(timeS)||timeS<0||!vector(body?.positionM,3))return null;
@@ -110,7 +113,7 @@ export function createCourseTrials(){
       :min===undefined&&max===undefined?'recorded'
       :value<(min??-Infinity)||value>(max??Infinity)?'failed':'passed';
     if(reason)run.reason=reason;
-    history.unshift(run);history.length=Math.min(history.length,MAX_RUNS);
+    history.unshift(run);history.length=Math.min(history.length,TRIAL_HISTORY_LIMIT);
     return summary(run);
   }
   function invalidate(reason){

@@ -59,7 +59,7 @@ export function createRoadLauncher({scene,actions,create,button,tr,start,newExam
     single.hidden=old;
     run.dataset.route=legacy?'':roadSeries;
     put(run,legacy?tr('用新版示例新建项目','New example project'):
-      tr('道路联测','Road tests')+' · '+roadScenarioIds.length+tr(' 项',''));
+      tr('跑联测 · '+roadScenarioIds.length+' 项','Run all '+roadScenarioIds.length));
     put(prompt,legacy?tr('旧版 Stackoma 示例','Older Stackoma example'):list);
     put(hint,old?tr('当前固件不支持引导转向。新建项目会保留原项目和固件。',
       'Guided steering is unavailable. A new project preserves the original and its firmware.'):
@@ -234,7 +234,7 @@ export function createRoadPanel({create,button,tr,controls,download}){
       [fmt(now.totalCourseDistanceM,'m'),tr('最小净距 ','Min gap ')+fmt(now.metrics?.minGapM,'m')]:
       [tr('本段 ','')+now.stationM.toFixed(2)+' / '+fmt(now.routeLengthM,'m'),
         tr('检查点 ','Gates ')+now.checkpoints+'/'+now.gateCount];
-    return [...position,fmt(now.speedMps,'m/s'),fmt(now.totalSimTimeS,'s')].join(' · ');
+    return [...position,tr('场地速度 ','Course speed ')+fmt(now.speedMps,'m/s'),fmt(now.totalSimTimeS,'s')].join(' · ');
   }
   function render(s){
     main.hidden=toggle.hidden=!s;

@@ -290,10 +290,10 @@ export const GROUND_SCENARIO_GROUPS = [
   {
     id:'surfaces',name:['路面与车辆控制','Road surfaces and control'],
     scenarios:[
-      task('grade-control',['上下坡','Uphill and downhill'],'surfaces',
-        ['在坡度变化下保持目标速度并避免溜车。','Maintain target speed through grade changes and avoid rollback.'],
-        ['驶入上坡或下坡测量段。','Enter an uphill or downhill measurement section.'],
-        ['速度误差、溜车距离、轮端输出','Speed error, rollback and wheel output'],['controller','surface']),
+      task('grade-control',['坡道起步','Hill start'],'surfaces',
+        ['在坡上驻车，平稳起步并在上坡段停稳。','Hold on a grade, pull away and stop on the ascent.'],
+        ['从干燥坡面的起点发车。','Set off from the dry incline.'],
+        ['溜车距离、爬升、轮端输出','Rollback, climb and wheel output'],['controller','surface']),
       task('crossfall',['横坡通行','Crossfall'],'surfaces',
         ['补偿横坡造成的偏移并保持车道。','Compensate for crossfall and remain in the lane.'],
         ['进入横坡试验段。','Enter the crossfall section.'],
@@ -582,6 +582,7 @@ const relatedTerms={
   hairpin:['发夹弯通行','山地发夹弯','Hairpin turn'],
   'hairpin-turn':['平地发夹弯','Hairpin drive'],
   's-bend':['S 弯通行','连续S弯'],
+  'grade-control':['上下坡','上坡起步','Uphill and downhill'],
   'double-lane-change':['麋鹿测试','麋鹿避险','moose test'],
   'lead-braking':['紧急制动','emergency braking'],
 };

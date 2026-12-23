@@ -1,4 +1,4 @@
-// Run with the task-owned Playwright CLI against ?workbench=3.
+// Run with the task-owned Playwright CLI against a fresh ?workbench=3&example=none origin.
 // This verifies the UI and real project-store adapters, not LLM or firmware execution.
 async page => {
   const assert=(condition,message)=>{if(!condition)throw new Error(message);},results=[];

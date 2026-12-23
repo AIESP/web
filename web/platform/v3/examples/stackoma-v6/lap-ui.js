@@ -1,3 +1,4 @@
+import {roadStopLabel} from './road-titles.js';
 import {circleCourse as course} from '../../playground/circle-course.js';
 import {hairpinCourse as bend,hairpinPoint,hairpinPath} from '../../playground/hairpin-course.js';
 import {runLapFromUi} from '../../../stackoma-lap-entry.js';
@@ -184,8 +185,7 @@ export function mountLapUI({bar,actions,workbench,lap,create,button,tr,execute,p
     stop.hidden=done;
     resume.hidden=s.stage!=='paused';resume.disabled=stopping;
     stop.disabled=stopping||!road&&s.stage==='braking';
-    put(stop,stopping?tr('正在中止','Stopping'):series?tr('中止联测','Stop tests'):
-      ['checking','loading','starting','positioning','preparing'].includes(s.stage)?tr('取消','Cancel'):tr('停车','Stop'));
+    put(stop,roadStopLabel(stopping?'stopping':s.stage,s.scenarioId,tr));
     close.hidden=!done;
     fresh.hidden=!done||!old;
     const current=s.currentResult??s;

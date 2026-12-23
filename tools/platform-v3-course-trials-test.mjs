@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createCourseTrials,trialSample,trialCsv,validateTrialRule,trialControllerEvidence} from '../web/platform/v3/playground/trial.js';
+import {TRIAL_HISTORY_LIMIT,createCourseTrials,trialSample,trialCsv,validateTrialRule,trialControllerEvidence} from '../web/platform/v3/playground/trial.js';
 import {isProjectError} from '../web/platform/v3/project.js';
 import {courseSuggestion} from '../web/platform/v3/playground/course-picker.js';
-import {vehicleObserverView,vehicleStartView,translatedObserverView} from '../web/platform/v3/playground/vehicle-scale.js';
+import {vehicleObserverView,vehicleStartView,translatedObserverView,vehicleYaw} from '../web/platform/v3/playground/vehicle-scale.js';
 import {playgroundPreset} from '../web/platform/v3/playground/presets.js';
 import {listCourseScenarios} from '../web/platform/v3/playground/scenario-catalog.js';
 import {createProductPlant} from '../web/platform/v3/system/product-plant.js';
@@ -159,9 +159,10 @@ test('bounded traces preserve endpoints, all-sample peaks, paging, CSV units and
   assert.equal(csv.length,report.stored+1);
   assert.ok(csv[0].includes('forwardDisplacementM'));
   assert.equal(csv.at(-1).split(',').at(-1),'10');
-  for(let i=1;i<=8;i++){r.start({},context);r.ingest(sample(8223+i));r.finish();}
+  for(let i=1;i<=TRIAL_HISTORY_LIMIT;i++){r.start({},context);r.ingest(sample(8223+i));r.finish();}
   assert.throws(()=>r.read(1),code('UNKNOWN_TRIAL'));
-  assert.deepEqual(r.status().history.map(item=>item.id),[9,8,7,6,5,4,3,2]);
+  assert.deepEqual(r.status().history.map(item=>item.id),Array.from({length:TRIAL_HISTORY_LIMIT},(_,i)=>TRIAL_HISTORY_LIMIT+1-i));
+  assert(TRIAL_HISTORY_LIMIT>=9,'Retain every road trial for a full comparison');
 });
 
 test('following changes observer translation only and scales framing to the displayed vehicle',()=>{
@@ -265,4 +266,20 @@ test('initial observer follows the spawn heading and backs away in portrait with
     assert.ok(Math.abs((unscaled[field][axis]-start)*10-(view[field][axis]-start))<1e-9);
   }
   assert.deepEqual(spawn,{headingDeg:90,positionM:[10,2,4]});
+});
+
+test('ground chase follows yaw without importing chassis pitch or dropping orbit edits at the angle wrap',()=>{
+  const at=(positionM,yaw)=>({positionM,rotation:[0,Math.sin(yaw/2),0,Math.cos(yaw/2)]});
+  const p=at([2,1,-5],Math.PI-.01),q=at([4,2,-8],.01-Math.PI);
+  const frame=vehicleObserverView(p,10,{chase:true}),expected=vehicleObserverView(q,10,{chase:true});
+  const turn=vehicleYaw(q)-vehicleYaw(p);
+  const next=translatedObserverView(frame,p.positionM,q.positionM,turn);
+  for(const key of ['eyeM','targetM'])next[key].forEach((n,i)=>near(n,expected[key][i]));
+  const edited={eyeM:[-17,30,12],targetM:[4,-1,7]};
+  const moved=translatedObserverView(edited,p.positionM,q.positionM,turn);
+  const span=v=>Math.hypot(...v.eyeM.map((n,i)=>n-v.targetM[i]));
+  near(span(moved),span(edited));near(moved.eyeM[1],31);
+  const tunnel=vehicleObserverView(at([0,0,0],0),9,{chase:true,tunnel:true});
+  assert.ok(tunnel.eyeM[1]<4.2&&tunnel.eyeM[2]>0&&tunnel.targetM[2]<0);
+  assert.equal(vehicleYaw({rotation:[Math.SQRT1_2,0,0,Math.SQRT1_2]}),null);
 });

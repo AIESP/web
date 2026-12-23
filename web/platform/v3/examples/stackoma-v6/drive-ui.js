@@ -39,7 +39,7 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
   const bar = create('section',null,'v3-drive-bar');
   const hint=()=>{
     const ground=project.get().workspace?.playground?.id==='ground';
-    return ground?tr('「启动」运行固件。「前进」直行最多 10 秒，可随时停车。','Start runs firmware. Forward drives straight for up to 10 s. Stop at any time.')
+    return ground?tr('联测逐项重设起点。跑单项会切换到所选路段。「前进」最多直行 10 秒。','Each test resets to its own start. Run test switches to the chosen road. Forward drives for up to 10 s.')
       :tr('前进最多 10 秒，可随时停车。','Forward runs for up to 10 s. Stop at any time.');
   };
   const feedback = create('output',hint(),'v3-muted');
@@ -79,7 +79,7 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
       if(stage!==previousStage){
         previousStage=stage;
         workbench.setGuidedLapStage?.(stage);
-        workbench.playground?.setGuidedLapStage?.(stage);
+        workbench.playground?.setGuidedLapStage?.(stage,state.scenarioId);
       }
       lapActive=state.active;lapUI?.update(state);updateButtons();
     }});

@@ -9,3 +9,10 @@ export const roadTitles=Object.freeze({
   'circle-lap':['定圆','Circle'],
   'hairpin-turn':['平地发卡弯','Flat hairpin'],
 });
+
+export function roadStopLabel(stage,scenarioId,tr){
+  if(stage==='stopping')return tr('正在中止','Stopping');
+  if(scenarioId==='road-series')return tr('中止联测','Stop tests');
+  return ['checking','loading','starting','positioning','preparing'].includes(stage)
+    ?tr('取消','Cancel'):tr('停车','Stop');
+}

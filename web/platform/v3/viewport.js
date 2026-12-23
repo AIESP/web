@@ -19,7 +19,7 @@ function markCommands(viewer){
   }
 }
 
-export function createStageViewport({hosts,viewer,toolbar,transport,stageActions,sceneActions,sceneView,button,text,tr,report}){
+export function createStageViewport({hosts,viewer,toolbar,transport,stageActions,sceneActions,sceneView,button,text,tr,report,openParts}){
   const doc=viewer.ownerDocument,win=doc.defaultView;
   markCommands(viewer);
   const title=toolbar?.querySelector('.workspace-title');
@@ -30,7 +30,11 @@ export function createStageViewport({hosts,viewer,toolbar,transport,stageActions
   const save=button('','icon-button v3-save-viewport','viewportSave');
   save.title=tr('保存当前 3D 画面 (PNG)','Save current 3D view (PNG)');
   save.setAttribute('aria-label',save.title);
-  shared.append(save);
+  const parts=button(tr('部件列表','Parts'),'v3-button v3-viewport-parts','models');
+  parts.title=tr('打开模型部件列表','Open model parts');
+  parts.setAttribute('aria-label',parts.title);
+  parts.addEventListener('click',openParts);
+  shared.append(parts,save);
   if(full)shared.append(full);
   toolbar?.append(sceneActions,shared);
   toolbar?.classList.add('v3-viewport-header');
@@ -58,6 +62,7 @@ export function createStageViewport({hosts,viewer,toolbar,transport,stageActions
     // while the course owns the viewport.
     if(course&&transport)hosts.device.append(transport);
     if(course&&shell)shell.open=false;
+    parts.hidden=course;
     if(title)title.hidden=course;
     if(tools)tools.hidden=course;
     sceneActions.hidden=!course;

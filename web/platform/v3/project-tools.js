@@ -635,8 +635,8 @@ export function registerWorkbenchTools({
     try{return playground().inspectCourse({...args,limit:args.limit??6});}
     catch(error){throw courseProblem(error);}
   },{capabilities:['workbench']});
-  add('playground_view','Use scenarioId to preview with the observer only. This keeps the actual start, conditions and vehicle unchanged. Choose mode course for the applied test area (entire lap), vehicle to locate, follow to track, or overview for the entire venue at map scale. Alternatively select a test area or supply both eyeM and targetM. observerFovDeg sets the observer field of view in degrees (15 to 110), without changing sensor cameras. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
-    mode:option('vehicle','follow','overview','course'),scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),
+  add('playground_view','Use scenarioId to preview with the observer only. Use chase to follow ground vehicle position and heading, or follow for position only. This keeps the actual start, conditions and vehicle unchanged. Choose mode course for the applied test area (entire lap), vehicle to locate, follow to track, or overview for the entire venue at map scale. Alternatively select a test area or supply both eyeM and targetM. observerFovDeg sets the observer field of view in degrees (15 to 110), without changing sensor cameras. observerClarity toggles a clear underwater observer presentation without changing water visibility or mounted sensor images; it can be used alone.',fields({
+    mode:option('vehicle','follow','chase','overview','course'),scenarioId:string(64),zoneId:string(64),eyeM:vector(3,-5000,5000),targetM:vector(3,-5000,5000),
     observerFovDeg:{type:'number',minimum:15,maximum:110},observerClarity:{type:'boolean'},
   }),async args=>{
     try{return await playground().viewCourse(args);}

@@ -86,9 +86,15 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
   const key=()=>`${activeSpace}:${activeBand}`;
   const capture=()=>sanitizeDockLayout(dock.toJSON(),[...definitions.keys()]);
   function getState(){return {schemaVersion:1,space:activeSpace,band:activeBand,layouts:{...layouts,[key()]:capture()}};}
+  // Reserve a useful viewport even on short screens. This is only for new
+  // panes or a layout reset. Saved and manually resized splits keep their sizes.
+  function lowerPanelHeight(){
+    const h=container.clientHeight;
+    return activeSpace==='program'?Math.max(180,h*.35):Math.max(174,Math.min(320,h*.29));
+  }
   function add(id,position,inactive=false){
     const definition=definitions.get(id);if(!definition)return null;
-    return dock.addPanel({id,title:definition.title,component:'aiesp-panel',params:{panelId:id},renderer:'always',minimumWidth:activeBand==='mobile'?120:160,minimumHeight:80,inactive,...(position?{position}:{}),...(position?.direction==='below'?{initialHeight:Math.max(180,container.clientHeight*.35)}:{})});
+    return dock.addPanel({id,title:definition.title,component:'aiesp-panel',params:{panelId:id},renderer:'always',minimumWidth:activeBand==='mobile'?120:160,minimumHeight:80,inactive,...(position?{position}:{}),...(position?.direction==='below'?{initialHeight:lowerPanelHeight()}:{})});
   }
   function defaults(){
     dock.clear();const order=defaultPanelOrder(activeSpace,activeBand).filter(id=>definitions.has(id));
@@ -102,7 +108,7 @@ export async function mountDockPanels({container,panels,headerActions,onChange=(
         const position=!bottom?{referencePanel:first.id,direction:'below'}:{referencePanel:bottom.id,direction:'within'};
         const panel=add(id,position,!!bottom);if(!bottom)bottom=panel;
       }
-      if(bottom)bottom.group.api.setSize({height:Math.max(180,container.clientHeight*.35)});
+      if(bottom)bottom.group.api.setSize({height:lowerPanelHeight()});
     }
     first?.api.setActive();
   }

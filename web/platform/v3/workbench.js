@@ -337,7 +337,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
   const choosePlayground=button(aiText('选择场地','Choose playground'),'v3-button v3-primary');choosePlayground.addEventListener('click',()=>showResource('playground'));sceneEmpty.append(choosePlayground);sceneContent.append(sceneEmpty);
   const stageHosts={device:stageContent,scene:sceneContent,models:modelsContent};
   const viewport=createStageViewport({hosts:stageHosts,viewer,toolbar:stageToolbar,transport,stageActions,sceneActions,
-    sceneView,button,text,tr:aiText,report});
+    sceneView,button,text,tr:aiText,report,openParts:()=>showResource('models')});
   viewport.attach(activeStage);
   for(const [id,element] of Object.entries(stageHosts)){
     const focus=button(aiText('在这里显示 3D 视图','Show 3D view here'),'v3-button v3-stage-focus');

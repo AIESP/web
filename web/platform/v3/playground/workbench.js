@@ -1,10 +1,11 @@
+import {roadStopLabel} from '../examples/stackoma-v6/road-titles.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import {createPlaygroundScene} from './scene.js';
 import {createPlaygroundCameras,playgroundCameraRole} from './cameras.js';
 import {mountConditionSets} from './condition-sets.js';
 import {mountEnvironmentFields} from './environment-fields.js';
 import {mountSensorRig} from './rig-ui.js';
-import {scaleVehiclePose,vehicleObserverView,vehicleStartView} from './vehicle-scale.js';
+import {scaleVehiclePose,vehicleObserverView,vehicleStartView,vehicleYaw} from './vehicle-scale.js';
 import {projectError} from '../project.js';
 import {createCourseTrials,trialControllerEvidence,trialSample} from './trial.js';
 import {mountTrialPanel} from './trial-panel.js';
@@ -40,7 +41,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const sample=vehicleSample();
     for(const listener of vehicleListeners)listener(sample);
   }
-  let lapActive=false,pickTest;
+  let lapActive=false,lapStopAction='',pickTest;
   let trialPanel,trialVersion=0,trialContext=null,tracked=null;
   const cameraService=createPlaygroundCameras({document:doc,sceneView,state,vehiclePose,runtimes:services.runtimes,onError});
   let disposed=false,previewStream=null,previewImage=null,previewEpoch=0,feeds=[];
@@ -115,7 +116,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       await showCourseView(item.view,item.id);
     }});
   function publishTrial(){
-    course.runtime(state.phase,trials.ready,trials.recording,lapActive||trials.guided,!!services.timeline?.recording);
+    course.runtime(state.phase,trials.ready,trials.recording,lapStopAction||trials.guided,!!services.timeline?.recording);
     conditionSets.update();
     trialPanel?.schedule();
   }
@@ -175,7 +176,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     publishTrial();return result;
   }
   function finishTrial(){
-    if(trials.guided)throw projectError('LAP_IN_PROGRESS',tr('请用「停车」结束路线测试。','Use Stop to end the driving test.'));
+    if(trials.guided)throw projectError('LAP_IN_PROGRESS',tr('请从画面下方的驾驶栏中止本次测试。','Use the driving bar below the view to end this test.'));
     const result=trials.finish();
     publishTrial();return result;
   }
@@ -316,11 +317,13 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   const gallery=create('section',null,'v3-playground-feeds');
   gallery.hidden=true;
   workbench.mounts.sensors?.prepend(gallery);
-  const lapNotice=create('p',tr('路线测试中请先停车，再调整场地、比例或机位。','Stop the driving test before changing the course, scale or sensor mounts.'),'v3-muted v3-lap-notice');
+  const lapNotice=create('p',tr('路测时可自由观察。更换场地、比例或传感器安装位置前，请先中止测试。','You can move the observer. Stop the test before changing the course, scale or sensor mounts.'),'v3-muted v3-lap-notice');
   lapNotice.hidden=true;
   container.append(presetLabel,lapNotice,emptyGuide,status,courseMount,scaleBox,rigMount,cameraBox,environmentBox);
-  function setGuidedLapStage(stage){
-    if(lapActive===!!stage)return;
+  function setGuidedLapStage(stage,scenarioId){
+    const label=stage?roadStopLabel(stage,scenarioId,tr):'';
+    if(lapStopAction===label)return;
+    lapStopAction=label;
     lapActive=!!stage;
     lapNotice.hidden=!lapActive;
     presetSelect.disabled=scaleRange.disabled=scaleNumber.disabled=lapActive;
@@ -332,13 +335,16 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
   function stopTracking(){
     tracked=null;
     follow.setAttribute('aria-pressed','false');
+    chase.setAttribute('aria-pressed','false');
   }
   function updateTrackedVehicle(){
     const point=state.body?.positionM;
-    locate.disabled=follow.disabled=!point||!trials.ready;
+    locate.disabled=follow.disabled=chase.disabled=!point||!trials.ready;
     if(!tracked||!point)return;
-    if(!sceneView.translatePlaygroundView(tracked,point))stopTracking();
-    else tracked=[...point];
+    const yaw=tracked.chasing?vehicleYaw(state.body):null;
+    const turn=yaw===null||tracked.yaw===null?0:yaw-tracked.yaw;
+    if(!sceneView.translatePlaygroundView(tracked.point,point,turn))stopTracking();
+    else {tracked.point=[...point];tracked.yaw=yaw;}
   }
   function framing(){
     if(state.vehicleBodyId==='flight')return {spanM:.13,centerYM:0};
@@ -360,19 +366,29 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     if(box.isEmpty())return {};
     return {spanM:Math.max(...box.getSize(new THREE.Vector3()).toArray()),centerYM:box.getCenter(new THREE.Vector3()).y-origin.positionM[1]};
   }
-  async function frameVehicle(continuous){
+  async function frameVehicle(continuous,chasing=false){
+    if(chasing&&state.config?.id!=='ground')throw projectError('INVALID_VIEW',tr('随车转向只用于地面场地。','Chase view is available on the ground course.'));
     if(!state.body||!trials.ready)throw projectError('TRIAL_NOT_READY',tr('先装载载具并等待物理读数。','Load a vehicle and wait for a physics sample.'));
-    const view=vehicleObserverView(state.body,state.config.vehicleScale,framing());
+    const view=vehicleObserverView(state.body,state.config.vehicleScale,{...framing(),chase:chasing,
+      tunnel:state.config.scenarioId?.includes('tunnel')});
     const version=trialVersion;
     await showCourseView(view);
     if(version!==trialVersion||!state.body)throw projectError('TRIAL_CHANGED',tr('载具或场地已变化。','Vehicle or course changed.'));
-    tracked=continuous?[...state.body.positionM]:null;
+    tracked=continuous?{point:[...state.body.positionM],chasing,yaw:vehicleYaw(state.body)}:null;
+    chase.setAttribute('aria-pressed',String(chasing));
     follow.setAttribute('aria-pressed',String(continuous));
-    return {view,controllerId:state.vehicleControllerId,bodyId:state.vehicleBodyId,following:continuous};
+    return {view,controllerId:state.vehicleControllerId,bodyId:state.vehicleBodyId,following:continuous,chasing};
   }
   const locate=button(tr('定位载具','Locate vehicle'),()=>frameVehicle(false));
   const follow=button(tr('跟随载具','Follow vehicle'),()=>tracked?stopTracking():frameVehicle(true));
-  locate.disabled=follow.disabled=true;
+  const chase=button(tr('随车转向','Chase view'),()=>{
+    if(!tracked?.chasing)return frameVehicle(true,true);
+    tracked.chasing=false;
+    chase.setAttribute('aria-pressed','false');
+  });
+  chase.title=tr('开启后相机随车转弯，关闭后只跟随位置。拖动画面仍可调整观察角度。','Turn with the vehicle. Turn off to follow position only. Drag to adjust the angle.');
+  chase.setAttribute('aria-pressed','false');
+  locate.disabled=follow.disabled=chase.disabled=true;
   follow.setAttribute('aria-pressed','false');
   follow.title=tr('跟随载具平移，保留当前旋转和缩放。','Track vehicle translation while keeping orbit and zoom.');
   const badge=button('',()=>{
@@ -412,7 +428,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     },
     leftFlight(){if(camera.value==='free')setCameraSource('overview');},
     fit(){
-      if(tracked&&trials.ready)return frameVehicle(true);
+      if(tracked&&trials.ready)return frameVehicle(true,tracked.chasing);
       const id=course.state().previewId??state.config?.scenarioId;
       return id?viewCourse({scenarioId:id}):showCourseView(null);
     },
@@ -433,7 +449,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     stageTools.classList.toggle('show-views',open);
   }
   toggleViews(false);
-  extraViews.append(overview,testView,locate,clarityLabel);
+  extraViews.append(chase,overview,testView,locate,clarityLabel);
   extraViews.addEventListener('click',event=>{
     if(event.target.closest('button'))toggleViews(false);
   });
@@ -536,6 +552,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     testView.textContent=config?.scenarioId==='circle-lap'?tr('整圈视角','Lap overview'):
       config?.scenarioId==='hairpin-turn'?tr('发卡弯全程','Full hairpin'):tr('当前测试区','Test area');
     clarityLabel.hidden=config?.id!=='water';
+    chase.hidden=config?.id!=='ground';
     clarity.checked=sceneView.getPlaygroundPresentation().observerClarity;
     paintScale(config?.vehicleScale ?? 1);
     presetSelect.value=config?.id ?? 'none';
@@ -614,7 +631,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       JSON.stringify(state.config?.parameters)!==JSON.stringify(config?.parameters);
     if(reset)toggleViews(false);
     if(reset||state.config?.vehicleScale!==config?.vehicleScale||state.config?.scenarioId!==config?.scenarioId){
-      stopTracking();locate.disabled=follow.disabled=true;
+      stopTracking();locate.disabled=follow.disabled=chase.disabled=true;
     }
     if(value.projectId!==state.projectId){trials.clear();state.phase=null;}
     if(physicsChanged){
@@ -686,7 +703,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     const position=positionM ?? body?.positionM,parameters=config.parameters;
     const measurement={controllerId:state.vehicleControllerId,bodyId:state.vehicleBodyId,ready:trials.ready,recording:trials.recording,
       readings:vehicleReadouts(trialContext,trials.sample())};
-    const presentation={...sceneView.getPlaygroundPresentation(),cameraRole:'observer',followingVehicle:!!tracked,
+    const presentation={...sceneView.getPlaygroundPresentation(),cameraRole:'observer',followingVehicle:!!tracked,followingHeading:!!tracked?.chasing,
       observerPose:sceneView.getPlaygroundViewPose?.()??null,selection:course.state(),
       enhanced:config.id==='water'&&sceneView.getPlaygroundPresentation().observerClarity,
       mountedCameras:'physical-visibility'};
@@ -753,7 +770,7 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
       await showCourseView(null);
       return {view:null,following:false};
     }
-    if(mode==='vehicle'||mode==='follow')return frameVehicle(mode==='follow');
+    if(mode==='vehicle'||mode==='follow'||mode==='chase')return frameVehicle(mode!=='vehicle',mode==='chase');
     if (eyeM!==undefined||targetM!==undefined) {
       const view=await showCourseView({eyeM,targetM});
       return {scenarioId:null,zoneId:null,view};

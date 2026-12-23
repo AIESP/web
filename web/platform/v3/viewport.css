@@ -63,6 +63,16 @@
   padding-inline-start:8px;
   gap:3px;
 }
+.v3-viewport-tools .v3-viewport-parts {
+  min-height:30px;
+  padding:4px 7px;
+  gap:4px;
+  background:transparent;
+  font-size:11px;
+  white-space:nowrap;
+}
+.v3-viewport-tools .v3-viewport-parts svg {width:16px;height:16px}
+.v3-workspace.viewer-immersive .v3-viewport-tools .v3-viewport-parts {display:none}
 .v3-device-panel .v3-viewport-header .icon-button,
 .v3-device-panel .v3-viewport-header .view-controls .icon-button {
   display:inline-flex;
@@ -195,6 +205,8 @@
 .v3-lap-receipt[data-scenario=road-series] dl>div:nth-child(n+3) { grid-column:1/-1; }
 @container viewport (max-width:1050px) {
   .v3-device-panel .viewer-observer-controls .viewer-observer-hint {display:none}
+  .v3-viewport-tools .v3-viewport-parts span {display:none}
+  .v3-viewport-tools .v3-viewport-parts {padding:5px;border-color:transparent}
   .v3-viewport-header .workspace-title .v3-controller-context {display:none}
 }
 @container viewport (max-width:850px) {
@@ -223,6 +235,14 @@
   .v3-device-panel .viewer-observer-controls button:has(svg)[data-view-action] {font-size:0;width:31px;gap:0}
 }
 @container viewport (max-width:480px) {
+  .v3-device-panel>.workspace-toolbar.v3-viewport-header .v3-viewport-tools {
+    gap:0;
+    padding-inline-start:4px;
+    align-self:flex-start;
+    flex-wrap:wrap;
+    max-width:94px;
+    justify-content:flex-end;
+  }
   .v3-device-panel .v3-viewport-header #inspection-percent {display:none}
   .v3-device-panel .v3-viewport-header .view-controls:has(#inspection-control) {flex-wrap:wrap;gap:2px}
   .v3-device-panel .v3-viewport-header .view-controls .inspection-control {padding:0 2px}

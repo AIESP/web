@@ -32,14 +32,28 @@ export function scaleVehicleSensor(sensor,vehicleScale=1) {
 
 // The observer follows translation only. Turning, rolling or pitching the body
 // must not disturb a user's orbit, zoom or pan. Local forward is -Z, up is +Y.
-export function vehicleObserverView(pose,vehicleScale=1,{spanM=.34,centerYM=.105}={}){
+export function vehicleYaw(pose){
+  const [x,y,z,w]=pose?.rotation??[0,0,0,1];
+  const a=2*(x*z+w*y),b=1-2*(x*x+y*y);
+  return Math.hypot(a,b)>.001?Math.atan2(a,b):null;
+}
+
+export function vehicleObserverView(pose,vehicleScale=1,{spanM=.34,centerYM=.105,chase=false,tunnel=false}={}){
   if(!pose?.positionM?.every(Number.isFinite)||pose.positionM.length!==3)return null;
   const factor=normalizeVehicleScale(vehicleScale);
   const span=Math.max(.04,Math.min(40,spanM))*factor;
-  const [x,y,z,w]=pose.rotation??[0,0,0,1];
-  const a=2*(x*z+w*y),b=1-2*(x*x+y*y);
-  const yaw=Math.hypot(a,b)>.001?Math.atan2(a,b):0;
+  const yaw=vehicleYaw(pose)??0;
   const targetM=[...pose.positionM];targetM[1]+=centerYM*factor;
+  if(chase){
+    // Keep the camera over the driving lane through the switchback, with
+    // room to see the road ahead. A lower eye fits under the tunnel roof.
+    const s=Math.sin(yaw),c=Math.cos(yaw);
+    const lift=tunnel?Math.min(1.12*span,Math.max(.25,4.1-centerYM*factor)):1.43*span;
+    const eyeM=[targetM[0]+s*2.18*span,targetM[1]+lift,targetM[2]+c*2.18*span];
+    targetM[0]-=s*.45*span;
+    targetM[2]-=c*.45*span;
+    return {targetM,eyeM};
+  }
   const side=1.28*span,behind=1.92*span;
   return {targetM,eyeM:[targetM[0]+Math.cos(yaw)*side+Math.sin(yaw)*behind,targetM[1]+.67*span,
     targetM[2]+Math.cos(yaw)*behind-Math.sin(yaw)*side]};
@@ -59,9 +73,16 @@ export function vehicleStartView(spawn,vehicleScale,{spanM=.34,centerYM=.1,origi
   return {eyeM:point(1.05*distance,1.35*distance,2.9*distance),targetM:point(0,.08,-.65)};
 }
 
-export function translatedObserverView(view,from,to){
+export function translatedObserverView(view,from,to,turn=0){
   const shift=to.map((value,index)=>value-from[index]);
-  const move=point=>point.map((value,index)=>value+shift[index]);
+  const c=Math.cos(turn),s=Math.sin(turn);
+  // Move the existing user-adjusted orbit as a unit around the vehicle.
+  // Avoid copying chassis roll or pitch into the observer's horizon.
+  const move=point=>{
+    if(!turn)return point.map((value,index)=>value+shift[index]);
+    const dx=point[0]-from[0],dz=point[2]-from[2];
+    return [to[0]+dx*c+dz*s,point[1]+shift[1],to[2]+dz*c-dx*s];
+  };
   return {eyeM:move(view.eyeM),targetM:move(view.targetM)};
 }
 

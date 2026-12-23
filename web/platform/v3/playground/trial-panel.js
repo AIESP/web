@@ -1,7 +1,7 @@
 import {confirmedLap,isRoadTest,lapProblem,lapTitle} from './lap-result.js';
 import {gateName,roadMeasurements} from '../examples/stackoma-v6/road-ui-results.js';
 import {createVehicleReadouts} from './trial-readouts.js';
-import {TRIAL_METRICS,trialCsv,validateTrialRule} from './trial.js';
+import {TRIAL_METRICS,TRIAL_HISTORY_LIMIT,trialCsv,validateTrialRule} from './trial.js';
 
 const format=value=>Number.isFinite(value)?Number(value.toFixed(4)).toString():'—';
 const sign=value=>Number.isFinite(value)&&value>0?'+'+format(value):format(value);
@@ -82,7 +82,7 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
   help.append(create('summary',tr('测量方式与记录保留','Measurements and retention')),
     create('p',tr('记录不会启动或停止固件。填写时长后，到达指定仿真时间的首个样本会结束记录，提前结束视为中断。留空上下限只记录数据，填写任一边界后按所选指标判定，含边界值。暂停期间仿真时间不变。','Recording does not control firmware. A duration ends recording at the first sample on or after that time. Ending early interrupts the trial. Leave bounds empty to record only. Limits are inclusive. Pausing freezes simulated time.')),
     create('p',tr('从点击开始记录时计量。水平位移取起点到终点在地面上的直线距离，沿初始朝向的位移以前进为正、后退为负。三维路程还包含上下起伏。读数按设备原尺寸计算，场地距离乘以放大比例。横轴为仿真用时，采样间的瞬时峰值可能遗漏。','The interval starts with Record. Horizontal displacement uses XZ endpoints. Motion along the initial heading is signed, positive forward. The 3D path includes vertical motion. Values use device metres. Course distances include magnification. The horizontal axis is simulated time. Peaks between samples may be missed.')),
-    create('p',tr('在当前页面保留最近 8 次记录。切换项目或刷新前请下载。JSON 包含测试条件与固件摘要，CSV 包含采样值。超过 2048 点后等距抽取，统计仍使用所有样本。','The last 8 trials stay on this page. Download before changing projects or refreshing. JSON includes conditions and firmware hashes. CSV contains samples. Traces over 2048 points are thinned. Statistics include every sample.')));
+    create('p',tr('在当前页面保留最近 '+TRIAL_HISTORY_LIMIT+' 次记录。切换项目或刷新前请下载。JSON 包含测试条件与固件摘要，CSV 包含采样值。超过 2048 点后等距抽取，统计仍使用所有样本。','The last '+TRIAL_HISTORY_LIMIT+' trials stay on this page. Download before changing projects or refreshing. JSON includes conditions and firmware hashes. CSV contains samples. Traces over 2048 points are thinned. Statistics include every sample.')));
   const readouts=createVehicleReadouts({create,button,tr,context,inspect,locate});
   container.replaceChildren(identity,readouts.root,actions,message,live,result,chart,summary,help);
   let selectedId=null,busy=false,timer=0,disposed=false;
@@ -127,7 +127,7 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
     const x=point=>point.elapsedS/(run.metrics.elapsedS||1)*640;
     high.textContent=format(b);low.textContent=a===b?'':format(a);
     svg.replaceChildren();
-    const name=guided?tr('设备速度','Vehicle speed'):tr(...TRIAL_METRICS[run.rule.metric]);
+    const name=guided?tr('原尺寸速度','Native speed'):tr(...TRIAL_METRICS[run.rule.metric]);
     svg.setAttribute('aria-label',`${name} · ${format(a)} – ${format(b)} ${unit} · 0 – ${format(run.metrics.elapsedS)} s`);
     for(const bound of bounds)line([`0,${y(bound)}`,`640,${y(bound)}`],'#a65f20',true);
     line(valid.map(p=>`${x(p)},${y(p.value)}`),'var(--green,#28795c)');
@@ -180,7 +180,8 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
     const {rule,metrics}=run;
     for(const {key,value,unit,caption,name}of tiles){
       const next=guided?({distanceM:'horizontalDistanceM',verticalM:'peakSpeedMps'}[key]??key):key;
-      caption.textContent=guided&&!active&&key==='elapsedS'?tr('含制动用时','Incl. braking'):next===key?name:tr(...TRIAL_METRICS[next]);
+      caption.textContent=guided&&next==='speedMps'?tr('原尺寸速度','Native speed'):
+        guided&&!active&&key==='elapsedS'?tr('含制动用时','Incl. braking'):next===key?name:tr(...TRIAL_METRICS[next]);
       value.textContent=format(metrics[next])+' '+(TRIAL_METRICS[next]?.[2]??unit);
     }
     const ruleLabel=tr(...TRIAL_METRICS[rule.metric]);
@@ -188,7 +189,7 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
     verdict.dataset.outcome=run.outcome;
     const timing=rule.durationS===undefined?'':(run.outcome==='recording'?format(metrics.elapsedS)+' / ':'')+format(rule.durationS)+' s';
     verdict.textContent=[outcomes[run.outcome],timing,reasons[run.reason],`${ruleLabel} ${format(run.value)}${limits} ${rule.unit}`].filter(Boolean).join(' · ');
-    if(guided)verdict.textContent=[outcomes[run.outcome],tr('设备速度曲线 (m/s)','Device speed (m/s)'),reasons[run.reason]].filter(Boolean).join(' · ');
+    if(guided)verdict.textContent=[outcomes[run.outcome],tr('原尺寸速度曲线 (m/s)','Native speed (m/s)'),reasons[run.reason]].filter(Boolean).join(' · ');
     const comparableRun=previous.find(item=>item.id<run.id&&['passed','failed','recorded'].includes(item.outcome)&&comparable(run,item));
     difference.textContent=comparableRun&&Number.isFinite(run.value)
       ?`${tr('对比','vs')} #${comparableRun.id}  ${sign(run.value-comparableRun.value)} ${rule.unit}`:'';
@@ -202,7 +203,7 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
       if(isRoadTest(a)){
         const outcome=run.outcome==='passed'&&!confirmedLap(a)?'failed':run.outcome;
         verdict.dataset.outcome=outcome;
-        verdict.textContent=[lapTitle(a,tr),outcomes[outcome],tr('设备速度曲线 (m/s)','Device speed (m/s)')].join(' · ');
+        verdict.textContent=[lapTitle(a,tr),outcomes[outcome],tr('原尺寸速度曲线 (m/s)','Native speed (m/s)')].join(' · ');
         const measured=roadMeasurements(a,tr).map(([caption,value])=>caption+' '+value);
         const gates=(a.gates??[]).map(g=>gateName(g.id,a.scenarioId,tr)+' '+format(g.elapsedS)+' s');
         summary.textContent=[outcome!=='passed'&&lapProblem(a,tr),...measured,...gates,

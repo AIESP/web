@@ -488,9 +488,9 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     else delete mount.dataset.playground;
     frameCamera();draw();
   }
-  function translatePlaygroundView(from,to) {
+  function translatePlaygroundView(from,to,turn=0) {
     if(!playground||playgroundFlight||!playgroundView)return false;
-    const moved=translatedObserverView(playgroundView,from,to);
+    const moved=translatedObserverView(playgroundView,from,to,turn);
     if([...moved.eyeM,...moved.targetM].some(value=>!Number.isFinite(value)||Math.abs(value)>5000))return false;
     playgroundView=moved;
     if(playgroundRoot.visible)frameCamera();

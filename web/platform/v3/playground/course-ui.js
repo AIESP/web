@@ -149,7 +149,9 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     const start=applied?tr('起点仍在「','Start remains at “')+tr(...applied.name)+tr('」。','”.'):tr('尚未设置起点。','No start set.');
     const view=previewId===selectedId?tr('仅预览。','Preview only. '):tr('选项目可预览。','Select a test to preview. ');
     if(timeline)return tr('请先在事件时间轴停止记录。','Stop recording in the Timeline first.');
-    if(guided)return recording?tr('路线测试中，点击「停车」可中止。','Use Stop to interrupt the test.'):tr('正在准备路线测试，点击「取消」可结束。','Preparing the driving test. Select Cancel to stop.');
+    if(guided)return typeof guided==='string'
+      ?tr('要中止测试，点画面下方的「'+guided+'」。','Select “'+guided+'” below the view to end the test.')
+      :tr('路测中，可从画面下方的驾驶栏中止。','Use the driving bar below the view to end the test.');
     if(recording)return (active?'':start+' ')+tr('请在场地测试中结束记录再调整起点。','Finish recording in Course tests before changing the start.');
     if(!active)return view+start+(phase==='running'?tr('请先暂停再更换起点。',' Pause to change start.'):'');
     if(!ready)return tr('已保存起点。等待兼容载具的物理读数。','Start saved. Waiting for compatible vehicle physics.');

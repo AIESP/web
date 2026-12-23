@@ -369,7 +369,7 @@ export function createStackomaLap({project,runtimes,playground,manualBusy=()=>fa
         const {failure}=lap.read();
         if(failure)throw issue(failure);
         offPose=courseView.subscribeVehicle?.(observeStart);
-        await courseView.viewCourse({mode:'follow'});
+        await courseView.viewCourse({mode:'chase'});
       }
       // The observer may switch to another camera after this point.
       if(hairpin)await courseView.viewCourse({mode:'course'});
