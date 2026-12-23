@@ -8,6 +8,7 @@ const meeting=/会车|对向|迎面|\b(?:meeting|oncoming|opposing)\b/i;
 const hairpin=/发[卡夹]弯|\bhairpin\b/i;
 const flat=/平[地面]|平坦|练习场|hairpin-turn|\b(?:flat|level|practice pad)\b/i;
 const circle=/定圆|绕圈|绕[一1]周|环形(?:区|场|跑道|赛道)|\b(?:circle-lap|circle (?:pad|course|practice|test)|circular (?:lap|course|track)|(?:drive|run|around|to|lap)\b.{0,30}\bcircle)\b/i;
+const leadBrake=/前车(?:紧急|急)?(?:刹车?|制动)|\b(?:lead(?:[- ](?:vehicle|car))?[- ](?:braking|brake)|front car brak(?:es|ing))\b/i;
 const cases=[
   ['hairpin',hairpin],
   ['straight-lane',/直道|直线保持|\bstraight[- ](?:lane|road|section|track)|\b(?:drive|run) straight\b/i],
@@ -17,7 +18,7 @@ const cases=[
   ['s-bend',/(?:连续\s*)?[sＳ]\s*[型形]?弯|蛇形弯|\bs[- ](?:bends?|curves?)\b/i],
   ['double-lane-change',/双(?:移线|变道|换道)|麋鹿|\b(?:double[- ]lane[- ]changes?|moose test)\b/i],
   ['grade-control',/上下坡|上坡(?:和|与|及|、)?下坡|坡道(?:起步|控制|测试)|半坡起步|\b(?:grade[- ]control|hill[- ]start|uphill (?:and |& )?downhill)\b/i],
-  ['lead-braking',/前车(?:紧急|急)?(?:刹车?|制动)|\b(?:lead(?:[- ](?:vehicle|car))?[- ](?:braking|brake)|front car brak(?:es|ing))\b/i],
+  ['lead-braking',leadBrake],
 ];
 // These catalog entries share words with drivable cases. They must never
 // resolve to a neighbouring drive, even when the prompt also says “one lap”.
@@ -29,10 +30,22 @@ const vehicleContext=/小车|驾驶|场地|道路|路网|路测|Stackoma|\b(?:ca
 const lap=/[一1]圈|跑圈|圈速|\blaps?\b/i;
 const currentTest=/playground_lap_(?:status|run|stop)|路测|路线测试|(?:结束|停止|取消|中止)(?:当前|本次)(?:测试|联测)|(?:Stackoma|小车).{0,16}(?:进度|停稳|停车|停下|停住)|\b(?:drive|driving test) (?:progress|status|results?)\b/i;
 const stop=/^(?:请|即刻|立刻|马上|赶紧|现在|帮我|先|快|立即|给我|把车|让车|把小车|让小车|小车|Stackoma|\s|，|,)*(?:停车(?!场|位置|距离)|停下|停住|中止|终止|停止|取消)|playground_lap_stop|^(?:please |immediately |now )*(?:stop|cancel|abort)\b/i;
+// A request to brake the moving vehicle never starts the braking exercise.
+// Require an explicit test verb (or the catalogue name with a lead vehicle).
+const brakeAlias=/紧急制动|紧急刹车|急刹车?|\bemergency[- ]braking\b/i;
+const brakeExercise=/(?:跑|试试|运行|测试)\s*(?:一次|一轮|个|一下|一项|一遍)?\s*(?:紧急制动|紧急刹车|急刹车?)|(?:来|做|执行)(?:个|一次|一轮)?(?:紧急制动|紧急刹车|急刹车?)测试|\b(?:run|try|test) (?:an? |the )?emergency[- ]braking\b/i;
+const softwareTest=/单元测试|脚本|语法|源?代码|函数|\b(?:unit[- ]tests?|scripts?|code|functions?|syntax)\b/i;
+const hypothetical=/如果|假如|假设|假定|假想|要是|若(?:是|想|要|让|跑|执行|运行)|\b(?:if|suppos(?:e|ing)|assuming|imagine|hypothetically)\b/i;
+const brakeNow=/^(?:(?:请|马上|现在|立刻|立即|执行|赶紧|快|让小车|让车|小车|Stackoma)[\s，,]*)*(?:紧急制动|紧急刹车|急刹车?)(?:一下)?[！!。 .]*$|^(?:please )?emergency stop(?: now)?[!. ]*$/i;
 function routeFor(text){
   if(hairpin.test(text)&&meeting.test(text))return;
   if(otherArea.test(text))return launch.test(text)?null:undefined;
   const routes=cases.filter(([,pattern])=>pattern.test(text)).map(([id])=>id);
+  if(brakeNow.test(text))return null;
+  if(brakeAlias.test(text)&&!routes.includes('lead-braking')){
+    if(!brakeExercise.test(text)&&(routes.length||lap.test(text)||series.test(text)||circle.test(text)))return null;
+    routes.push('lead-braking');
+  }
   if(routes[0]==='hairpin'&&flat.test(text))routes[0]='hairpin-turn';
   if(circle.test(text)&&(!routes.length||/(?:改|换|切换|移|切|设|调)(?:到|成|为|在|至)\s*(?:地面|平地)?定圆|\bto (?:the )?circle\b/i.test(text)))return 'circle-lap';
   if(routes.length===1)return routes[0];
@@ -53,7 +66,7 @@ const resultRequest=/(?:展示|看|查|分析|比较|读回|回顾|复盘|对比
 const newRun=/(?:再|重新|接着|现在|然后)(?:试)?(?:跑|发车|启动)|\b(?:run|drive) (?:again|another)\b/i;
 // A reporting clause can ask how long each test took. It does not turn
 // a preceding imperative into a search for an old result.
-const reportTail=/(?:之后|后|并|，|,|然后|再)\s*(?:请|并|再)?(?:汇报|报告|告诉我|展示|检查|查看|读回|分析|对比|列出|核对)|\b(?:and|then)\s+(?:report|check|tell|show|list|compare|verify)\b/i;
+const reportTail=/(?:之后|后|并|，|,|然后|再)\s*(?:请|并|再)?\s*(?:按顺序|按次序|依次|分别|逐项|逐段)?\s*(?:汇报|报告|告诉我|展示|检查|查看|读回|分析|对比|列出|核对)|\b(?:and|then)\s+(?:report|check|tell|show|list|compare|verify)\b/i;
 const setup=/放(?:一下|好)?(?:小车|车)|设(?:一下)?起点|起点.{0,12}(?:设|换|选|移|放|调|改)|(?:设置|设定|设为|设成|设在|设到|作为|用作|切到|切换|改成|换到|移到|选为|放到|应用|选用|指定|选中|换成|改为|切至).{0,24}(?:起点|场地|试验区|定圆|弯|直道|直线保持|斑马线|人行横道|桥面|高架桥|隧道|上下坡|坡道起步|麋鹿|双移线|前车急刹)|playground_configure|\b(?:set|place|move|switch|apply|(?<!lane[- ])change|select|configure)\b.{0,40}\b(?:start|hairpin|circle|lap|pad|course|bend|test|grade|braking|lane|crosswalk|crossing|bridge|tunnel)\b/i;
 const noSetup=/不(?:要|用|必)?(?:设置|改|换|动)(?:场地|起点)|\b(?:do not|don't|without) (?:change|set|switch)/i;
 const preserveWeather=/(?:保留|保持|不改|不变|沿用|不要|别)[^，。!?！？,;；\n]{0,18}(?:条件|天气|环境|光照|湿路|晴天|雨|雪)|\b(?:keep|preserve|without changing)\b.{0,35}\b(?:conditions|weather|lights|lighting|rain)\b/i;
@@ -76,7 +89,7 @@ const quoted=/“[^”\n]*”|‘[^’\n]*’|「[^」\n]*」|"[^"\n]*"|(?<![A-Z
 export function roadIntent(text,prompt,readOnly){
   text=text.trim();
   const routeId=routeFor(text);
-  if(routeId===undefined||authoring.test(text)){
+  if(routeId===undefined||authoring.test(text)||(softwareTest.test(text)&&brakeAlias.test(text))){
     const only=courseArea.test(text)&&(previewOnly.test(text)||hairpin.test(text)&&preview.test(text));
     return {lap:false,readOnly:readOnly||only||hairpin.test(text)&&meeting.test(text),previewOnly:only};
   }
@@ -87,16 +100,21 @@ export function roadIntent(text,prompt,readOnly){
   const reporting=beforeReport!==action&&launch.test(beforeReport)&&!history.test(beforeReport);
   const subject=reporting?beforeReport:prompt;
   const reviewRun=(history.test(text)||resultRequest.test(text))&&!newRun.test(text)&&!reporting;
-  const question=questionWords.test(subject)||inquiry.test(subject)||checkFirst.test(text);
+  // Questions about a result may follow a real command. A condition or
+  // hypothetical before that command must still keep the drive unavailable.
+  const condition=action.search(hypothetical);
+  const question=questionWords.test(subject)||inquiry.test(subject)||checkFirst.test(text)||
+    (condition>=0&&!launch.test(action.slice(0,condition)));
   const previewOnlyRequest=!reviewRun&&(previewOnly.test(text)||!question&&inspect.test(text)||preview.test(text)&&!reporting);
   const locked=readOnly||reviewRun||previewOnlyRequest||question;
-  const stopOnly=!locked&&stop.test(action)&&
+  const stopOnly=!locked&&(stop.test(action)||brakeNow.test(action))&&
     !/(?:不要|别|勿|不用|不能).{0,6}停|\b(?:don't|do not|without|no) stop/i.test(prompt);
   const wantsPad=!!routeId&&setup.test(action)&&!noSetup.test(prompt);
   const setupOnly=!locked&&!stopOnly&&wantsPad&&(!afterSetup.test(text)||noDrive.test(prompt));
   const keepConditions=setupOnly&&preserveWeather.test(prompt);
   const conditionSet=setupOnly&&!keepConditions?conditions.find(([,pattern])=>pattern.test(prompt))?.[0]:undefined;
-  const driveRequested=!!routeId&&!unavailable&&!locked&&!stopOnly&&!setupOnly&&!noDrive.test(prompt)&&launch.test(action);
+  const asksToDrive=routeId==='lead-braking'&&!leadBrake.test(action)?brakeExercise.test(action):launch.test(action);
+  const driveRequested=!!routeId&&!unavailable&&!locked&&!stopOnly&&!setupOnly&&!noDrive.test(prompt)&&asksToDrive;
   const ready=!previewOnlyRequest&&!reviewRun&&!stopOnly&&!setupOnly&&!driveRequested;
   return {lap:true,routeId,startId:routeId==='road-series'?roadScenarioIds[0]:routeId,
     driveRequested,unavailable,ready,reviewRun,stopOnly,setupOnly,keepConditions,conditionSet,previewOnly:previewOnlyRequest,readOnly:locked||ready};

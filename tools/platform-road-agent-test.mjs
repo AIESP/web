@@ -25,6 +25,7 @@ test('explicit drives bind one route in both languages, including both named pra
   const prompts={
     'road-series':['让 Stackoma 跑一圈','让小车在原来的场地跑一圈，完成多个 case','执行道路联测','跑完整套道路测试',
       'Drive one lap with Stackoma.','Run the road tests and report the results.','Run road-series',
+      '让 Stackoma 跑一圈，按顺序报告每段是否通过和停车证据。','跑一圈，然后按次序列出每段是否通过。',
       '跑一圈，检查是否通过。','跑一圈试试，汇报每个 case 的用时','跑一圈，告诉我用了多少秒',
       '让 Stackoma 跑 '+cases.length+' 个 case','Run all '+cases.length+' road tests',
       ...(cases.length>1?['跑一圈，包含'+cases.join('、')]:[]),'Run the road tests and report how long each took.'],
@@ -36,8 +37,9 @@ test('explicit drives bind one route in both languages, including both named pra
     hairpin:['跑个发卡弯','带小车跑一次山路发夹弯','试试盘山公路发卡弯','Drive the mountain hairpin','Run a hairpin turn'],
     's-bend':['跑一下连续 S 弯','让车试跑 S 形弯','Run an S-bend','Drive the S curve'],
     'double-lane-change':['跑一次麋鹿测试','测试双移线','Run double-lane-change','Try the moose test','Run the double lane change test'],
-    'grade-control':['测试坡道起步','运行上下坡测试','Run grade-control','Try the hill start'],
-    'lead-braking':['跑一遍前车急刹','测试前车紧急制动','Run the lead vehicle braking test','Run lead-braking'],
+    'grade-control':['测试坡道起步','运行上下坡测试','请运行坡道起步并逐项核对是否溜车','Run grade-control','Try the hill start'],
+    'lead-braking':['跑一遍前车急刹','测试前车紧急制动','Run the lead vehicle braking test','Run lead-braking',
+      '跑一次紧急制动','测试紧急制动','执行紧急制动测试','来个紧急刹车测试','试试紧急制动','Run emergency braking','Try an emergency braking test'],
     'circle-lap':['跑一次定圆','让车绕圈后停车','Drive one lap in a circle','Run circle-lap'],
     'hairpin-turn':['跑一个平地发卡弯','来个平地发夹弯','Drive a flat hairpin','Run hairpin-turn'],
   };
@@ -89,6 +91,13 @@ test('queries, explanations, planning, negative language and quoted actions are 
     'Give an example of how to run a lap.','Do not run the road tests.','Can you drive through the hairpin?',
     'Where does the hill start test run?','What was the time on the last lap?','Check the road series progress',
     'Preview the lead braking test only.','Show me the double-lane-change test results.','Read only: run a lap',
+    '让 Stackoma 跑一圈，按顺序报告每段是否通过，先别发车。','只读：跑一圈，逐项报告是否通过。','能否跑一圈，逐段报告是否通过？',
+    '如果跑一圈，按顺序报告每段是否通过','假设让 Stackoma 跑一圈，按顺序报告每段是否通过。',
+    '展示上次跑一圈的结果，依次报告是否通过。','只预览跑一圈的路线，按顺序列出每段用时',
+    '不要执行紧急制动测试','不要急刹车','先让小车跑一圈，立即紧急制动','紧急制动，跑一圈','行驶时怎么紧急刹车？','行驶中紧急制动','运行紧急制动的单元测试','测试紧急制动脚本的语法','测试紧急制动的代码',
+    '跑 S 弯并测试紧急制动','能否测试紧急制动？','先别发车，试试紧急制动','“跑一次紧急制动”',
+    'Run the emergency braking unit test','If I run the road tests, report whether they passed.',
+    'Do not run emergency braking','Emergency stop test results','Explain how to run an emergency braking test.',
     '给小车写一段跑一圈的代码','Write code to run a lap.',
   ]){
     const f=taskFocus(prompt);
@@ -97,9 +106,23 @@ test('queries, explanations, planning, negative language and quoted actions are 
   for(const text of ['请跑多个 case','跑全套测试','Run the unit test suite','Add a circle to the model'])
     assert(!taskFocus(text).lap,text);
   assert(taskFocus('给小车写一段跑一圈的代码').source);
-  for(const prompt of ['停止道路联测','立即停车','Stackoma，停下','Stop the road tests','Cancel the current lap']){
+  for(const prompt of ['停止道路联测','立即停车','Stackoma，停下','紧急制动','立即执行紧急制动','立即急刹车！','紧急刹车','Emergency stop now!','Stop the road tests','Cancel the current lap']){
     const f=taskFocus(prompt);
     assert(f.stopOnly&&!f.driveRequested,prompt);
+  }
+});
+
+test('emergency braking preview, stop and run offer mutually exclusive controls',async t=>{
+  for(const [prompt,expected] of [['只预览紧急制动，别发车',view],['Preview emergency braking only',view],
+    ['立即执行紧急制动',stop],['Emergency stop now',stop],['测试紧急制动',run],['Run emergency braking',run]]){
+    if(expected!==stop)assert.equal(taskFocus(prompt).routeId,'lead-braking',prompt);
+    for(const discover of [true,false]){
+      const f=harness(t,[],{discover});
+      const result=await (await f.open()).run(prompt);
+      const allowed=result.checkpoint.config.tools.map(tool=>tool.name);
+      assert.deepEqual([view,run,stop].filter(name=>allowed.includes(name)),[expected],prompt);
+      assert.deepEqual([view,run,stop].filter(name=>f.requests[0].tools.includes(name)),[expected],prompt);
+    }
   }
 });
 
@@ -233,7 +256,7 @@ test('a series request allows one matching drive, never a retry after interrupti
   const args={scenarioId:'road-series'};
   const f=harness(t,[[status,{}],[run,{}],[run,{scenarioId:'circle-lap'}],[run,args],[run,args,16200],[run,{scenarioId:'hairpin'}]]);
   const first=await f.open();
-  const paused=await first.run('Stackoma 跑一圈',workbenchUsageOptions({pauseEveryTokens:16000}));
+  const paused=await first.run('让 Stackoma 跑一圈，按顺序报告每段是否通过和停车证据。',workbenchUsageOptions({pauseEveryTokens:16000}));
   assert.equal(paused.status,'paused');
   first.dispose();
   const next=await f.open();
@@ -246,7 +269,7 @@ test('a series request allows one matching drive, never a retry after interrupti
 test('explicit stop only interrupts once and checks the active drive without choosing a different route',async t=>{
   const f=harness(t,[[stop,{scope:'lap'}],[stop,{scope:'lap'}],[status,{}]]);
   const session=await f.open();
-  assert.equal((await session.run('立即停止道路联测')).status,'completed');
+  assert.equal((await session.run('立即紧急制动！')).status,'completed');
   assert.deepEqual(f.calls,[[stop,{scope:'lap'}],[status,{}]]);
   assert(f.requests.every(r=>!r.tools.some(name=>name!==stop&&changes.includes(name))));
 });

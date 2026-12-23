@@ -1,6 +1,8 @@
-// Use a fresh isolated zh-CN Stackoma V6 project. Only model replies are
-// controlled here. No credentials, remote provider, vehicle drive or reload.
-async page=>{
+// Fresh disposable zh-CN Stackoma V6 project. Only the model replies are
+// controlled, with no key or external provider. The default never drives.
+// Pass 'lead-braking' or 'road-series' as a second argument for a live
+// dual-firmware run. Allow about 18 simulation minutes for the series.
+async (page,driveCase)=>{
   const check=(ok,why)=>{if(!ok)throw Error(why);};
   const call=(name,args={})=>page.evaluate(([n,a])=>aiespWorkbench.execute(n,a),[name,args]);
   const status='playground_lap_status',drive='playground_lap_run',stop='playground_lap_stop';
@@ -8,13 +10,15 @@ async page=>{
   const changes=[drive,stop,configure,'run_start','run_restart','run_send_serial','firmware_load','project_save','project_write_file','project_create'];
   const search=['tool_search',{names:changes}];
   await page.waitForFunction(()=>!!window.aiespWorkbench?.playground?.lap);
+  if(driveCase!==undefined)check(['lead-braking','road-series'].includes(driveCase),'Unknown test mode');
+  const seriesPrompt='让 Stackoma 跑一圈，按顺序报告每段是否通过和停车证据。';
   const cases=await page.evaluate(async()=>(await import('./v3/examples/stackoma-v6/road-run-ids.js')).roadScenarioIds);
   const names=await page.evaluate(async()=>(await import('./v3/examples/stackoma-v6/road-titles.js')).roadTitles);
   await page.getByRole('button',{name:'仿真',exact:true}).click();
   const project=()=>page.evaluate(()=>{const p=aiespWorkbench.getProject();return {id:p.projectId,revision:p.revision};});
   const start='signalised-junction',id='ground';
   check((await call(status)).stage==='idle','Expected a fresh project at rest');
-  await call(configure,{id,scenarioId:start,conditionSet:'rain'});
+  await call(configure,driveCase?{id,scenarioId:start}:{id,scenarioId:start,conditionSet:'rain'});
   await page.waitForFunction(()=>aiespWorkbench.playground.vehicleSample().ready);
   const before=await project(),initial=await selection();
   const readiness={};
@@ -55,11 +59,29 @@ async page=>{
       events=[];plan=[...steps];
       await input.fill(prompt);
       await Promise.all([page.waitForResponse(r=>r.url().startsWith(url)),input.press('Enter')]);
-      await page.waitForFunction(()=>['failed','completed','unverified','stopped'].includes(document.querySelector('.v3-ai-progress')?.dataset.aiStatus),null,{timeout:30000});
+      await page.waitForFunction(()=>['failed','completed','unverified','stopped'].includes(document.querySelector('.v3-ai-progress')?.dataset.aiStatus),null,{timeout:driveCase?1800000:30000});
       check(await progress.getAttribute('data-ai-status')===expected,prompt+' · '+await progress.innerText());
       check(!plan.length&&events.length===steps.length&&events.every(e=>e.offered),prompt+' · Unexpected tool offer or retry');
       check(events.every(e=>!e.names.some(n=>changes.includes(n)&&n!==allowed)),prompt+' · Unexpected write authority');
       return events;
+    }
+    if(driveCase){
+      const series=driveCase==='road-series',args={scenarioId:driveCase};
+      check(readiness[driveCase]==='ready','A fresh bundled project with both firmwares is required');
+      const calls=await run(series?seriesPrompt:'跑一次紧急制动',
+        [[status,args],[drive,args],[null,'请查看驾驶栏的实测结果。']],drive);
+      const receipt=await call(status,args);
+      const expected=series?cases:[driveCase],trials=series?receipt.results:[receipt];
+      check(receipt.scenarioId===driveCase&&receipt.passed&&!receipt.active&&trials?.length===expected.length,
+        'The guidance command never completed the requested drive');
+      check(trials.every((t,i)=>t.scenarioId===expected[i]&&t.passed&&t.trialId&&t.wheelStopConfirmed&&t.simulationPaused&&
+        t.checkpoints===t.gateCount&&t.samples>0&&t.guidanceFeedback?.controllers?.length===2&&
+        t.guidanceFeedback.controllers.every(c=>c.dropped===0&&c.endTimeS>c.startTimeS)),
+        'Require an ordered, independently measured trial and both controller clocks for each stop');
+      check(calls.length===3&&await page.locator('.v3-lap-receipt[data-scenario="'+driveCase+'"]').count()===1,
+        'The chat must present measured evidence even without a model verdict');
+      return {stage:receipt.stage,scenarioId:driveCase,seconds:receipt.totalSimTimeS,samples:receipt.samples,
+        cases:trials.map(t=>t.scenarioId),trialIds:trials.map(t=>t.trialId)};
     }
     const query=await run('Stackoma 能跑一圈吗？先别发车。',[[status,{}],search,[null,'已检查条件，尚未启动。']]);
     const scoped=JSON.parse(query[1].content.split('\n')[0]).value;
@@ -101,7 +123,7 @@ async page=>{
       'Setup must preserve the original weather and light');
     // A model chooses the wrong route, then falsely claims success. Neither
     // the vehicle nor the workbench verification state may follow that claim.
-    const wrong=await run('Stackoma 跑一圈',[[drive,{scenarioId:'circle-lap'}],[null,'道路联测全部通过。']],drive,'unverified');
+    const wrong=await run(seriesPrompt,[[drive,{scenarioId:'circle-lap'}],[null,'道路联测全部通过。']],drive,'unverified');
     check(wrong[0].system.includes('{"scenarioId":"road-series"}')&&wrong[1].content.includes('DRIVE_NOT_REQUESTED'),
       'The drive was not bound to the requested road series');
     check(await page.locator('.v3-check-warning').count()===1&&!await page.locator('.v3-lap-receipt').count(),
