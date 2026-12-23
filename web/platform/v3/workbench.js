@@ -21,6 +21,7 @@ import {createPartReview} from './agent/part-review.js';
 import {mountTaskRecovery,isTaskConflict} from './agent/recovery.js';
 import {createDeviceImages,explicitViewMode} from './agent/visual-tools.js';
 import {checkEvidence,recordCheck,reviewChecks} from './agent/check-review.js';
+import {roadScenarioIds} from './examples/stackoma-v6/road-run-ids.js';
 import {confirmedLap,lapEvidence,lapReadings,lapTitle} from './playground/lap-result.js';
 import {mountCompatibility,requestFeedback} from './agent/request-feedback.js';
 import {mountConnectionGuide} from './agent/connection-guide.js';
@@ -740,7 +741,7 @@ export async function mountV3Workbench({api,sceneView,networkMount,getScene,getC
     practice.append(driveLink('circle-lap','v3-lap-demo-link',aiText('定圆练习','Circle')),
       driveLink('hairpin-turn','v3-hairpin-demo-link',aiText('平地发卡弯','Flat hairpin')));
     projectEntries.example.after(
-      driveLink('road-series','v3-road-demo-link',aiText('Stackoma 道路联测 · 5 项','Stackoma · 5 road tests')),
+      driveLink('road-series','v3-road-demo-link',aiText(`Stackoma 道路联测 · ${roadScenarioIds.length} 项`,`Stackoma · ${roadScenarioIds.length} road tests`)),
       driveLink('hairpin','v3-mountain-demo-link',aiText('山地发卡弯演示','Mountain hairpin')),practice);
   }
   const importInput=text('input','v3-project-import');

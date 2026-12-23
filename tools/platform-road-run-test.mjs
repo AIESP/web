@@ -108,8 +108,8 @@ test('readiness distinguishes independent routes and the parked versus moving fi
   const doc=projectValue(),driver=preflight(doc);
   try{
     const plan=driver.status('road-series').plannedOnStart;
-    assert.deepEqual(plan.scenarioIds,['hairpin','s-bend','double-lane-change','grade-control','lead-braking']);
-    assert.equal(plan.transition,'reset-start');assert.equal(plan.caseCount,5);
+    assert.deepEqual(plan.scenarioIds,['straight-lane','lead-braking','pedestrian-crosswalk','grade-control','bridge-deck','tunnel-entry','s-bend','double-lane-change','hairpin']);
+    assert.equal(plan.transition,'reset-start');assert.equal(plan.caseCount,9);
     for(const id of roadScenarioIds){
       const route=roadRoute(id),p=driver.status(id).plannedOnStart;
       assert.equal(p.vehicleScale,plan.vehicleScales[id]);
@@ -123,7 +123,7 @@ test('readiness distinguishes independent routes and the parked versus moving fi
     for(const id of ['grade-control','hairpin','road-series']){
       assert(legacyStackomaLap(doc,id));assert.equal(driver.status(id).block,'old-firmware');
     }
-    for(const id of ['s-bend','double-lane-change','lead-braking','circle-lap','hairpin-turn']){
+    for(const id of ['straight-lane','bridge-deck','pedestrian-crosswalk','tunnel-entry','s-bend','double-lane-change','lead-braking','circle-lap','hairpin-turn']){
       assert(!legacyStackomaLap(doc,id));assert.equal(driver.status(id).block,null);
     }
     doc.files={'firmware/primary/main/head.c':'STACKOMA HEAD MANUAL FORWARD'};
@@ -148,8 +148,8 @@ test('preflight failure ends the group once, retains the child and never changes
     const receipt=await driver.run({scenarioId:'road-series',signal:new AbortController().signal,check(){}});
     assert.equal(calls,1);assert.equal(receipt.reason,'link-down');assert(!receipt.passed);
     assert.equal(receipt.results.length,1);assert.equal(receipt.results[0].driveIssued,false);
-    assert.deepEqual(stages,[['checking','road-series','hairpin'],['failed','road-series','hairpin']]);
-    const status=driver.status('hairpin');assert.equal(status.reason,'link-down');
+    assert.deepEqual(stages,[['checking','road-series','straight-lane'],['failed','road-series','straight-lane']]);
+    const status=driver.status('straight-lane');assert.equal(status.reason,'link-down');
     status.metrics.tamper=true;assert.deepEqual(driver.status().results[0].metrics,{});
     assert.equal(driver.status('s-bend').stage,'idle');assert.deepEqual(doc,copy);
   }finally{driver.dispose();}
@@ -164,16 +164,16 @@ test('series totals exclude reset travel and retain individual native scales',()
   });
   const first=results[0],switching=seriesResult([first],first,'switching');
   assert(switching.active&&!switching.passed);assert.equal(switching.caseIndex,0);
-  assert.equal(switching.progress,.2);assert.equal(switching.totalSimTimeS,4);
+  assert.equal(switching.progress,.1111);assert.equal(switching.totalSimTimeS,4);
   const interim=seriesResult([first],{...results[1],passed:false,progress:.5,stage:'driving'});
-  assert.equal(interim.results.length,1);assert.equal(interim.caseIndex,1);assert.equal(interim.progress,.3);
+  assert.equal(interim.results.length,1);assert.equal(interim.caseIndex,1);assert.equal(interim.progress,.1667);
   assert.equal(interim.totalSimTimeS,8);assert(!interim.passed);
   const stopped=seriesResult([first],first,'interrupted','cancelled');
   assert(!stopped.active&&!stopped.passed);assert.equal(stopped.results.length,1);
   const complete=seriesResult(results,results.at(-1));
   assert(complete.passed&&!complete.active);assert.equal(complete.vehicleScale,null);
-  assert.equal(complete.samples,60);assert.equal(complete.totalSimTimeS,20);
-  assert.equal(complete.totalCourseDistanceM,96);assert.equal(complete.nativeTotalDistanceM,10);
+  assert.equal(complete.samples,108);assert.equal(complete.totalSimTimeS,36);
+  assert.equal(complete.totalCourseDistanceM,174);assert.equal(complete.nativeTotalDistanceM,18);
   assert.equal(complete.results.at(-1),complete.currentResult);
 });
 
@@ -183,7 +183,7 @@ test('an explicit stop during initial observation cancels the group before eithe
   const driver=preflight(doc,{observe:()=>new Promise(resolve=>{resume=resolve;})});
   try{
     const run=driver.run({scenarioId:'road-series',requestId:'this-run',signal:new AbortController().signal,check(){}});
-    assert.equal(driver.status('s-bend').currentScenarioId,'hairpin');
+    assert.equal(driver.status('s-bend').currentScenarioId,'straight-lane');
     assert.equal(driver.status().block,'in-progress');
     assert.equal(driver.stop('different-run').requested,false);
     assert.throws(()=>driver.run({scenarioId:'circle-lap'}),e=>e.code==='LAP_IN_PROGRESS');

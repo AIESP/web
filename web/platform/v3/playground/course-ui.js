@@ -1,4 +1,4 @@
-import {roadTitles} from '../examples/stackoma-v6/road-titles.js';
+import {roadTitles,roadObjectives} from '../examples/stackoma-v6/road-titles.js';
 import {courseScenarioGroups,courseScenarios,resolveCourseScenario} from './scenario-catalog.js';
 import {PLAYGROUND_FIELDS,plannedPlayground} from './presets.js';
 import {openCourseBrowser} from './course-browser.js';
@@ -115,6 +115,7 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     preparation.textContent+=' · '+tr('启动会运行当前固件。测试按你填写的范围判定。回到起点会重置位置、速度及道路交通，保留固件、时间、电量和环境。',
       'Start runs your firmware. Only the limits you set are graded. Return resets pose, speed and road traffic, keeping firmware, time, battery and conditions.');
     if(selected.guidedRun?.series){
+      preparation.textContent+=' '+tr('道路联测 · ','Road tests · ')+tr(...roadObjectives[selected.id]);
       const scale=selected.guidedRun.vehicleScale;
       preparation.textContent+=' '+tr(
         'Stackoma 道路联测按 '+scale+' 倍车身运行这段路，仿真器根据底盘位置引导双主控，逐项核验行驶和停车。',

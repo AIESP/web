@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {roadScenarioIds,roadScales} from '../web/platform/v3/examples/stackoma-v6/road-run-ids.js';
 import {readFile} from 'node:fs/promises';
 import {playgroundPreset,normalizePlayground,plannedPlayground,conditionSetNames,PLAYGROUND_IDS}
   from '../web/platform/v3/playground/presets.js';
@@ -208,20 +209,22 @@ test('chat evidence distinguishes the observer, configured start, missing physic
 });
 
 test('guided entries search by the names on the driving bar and keep practice separate',()=>{
-  const series=['hairpin','s-bend','double-lane-change','grade-control','lead-braking'];
+  const series=roadScenarioIds;
   for(const query of ['道路联测','road tests']){
     const items=matchingCourseTests(ground,{query});
     assert.deepEqual(items.map(row=>row.id).sort(),[...series].sort());
     for(const item of items){
       assert.equal(item.guidedRun.tool,'playground_lap_run');
       assert.deepEqual(item.guidedRun.args,{scenarioId:item.id});
-      assert.equal(item.guidedRun.vehicleScale,['s-bend','double-lane-change'].includes(item.id)?9:10);
+      assert.equal(item.guidedRun.vehicleScale,roadScales[item.id]);
       assert.equal(resolveCourseScenario(item.id,ground).support.assessment,'not-run');
     }
   }
   for(const [query,id] of Object.entries({
     '山地发卡弯':'hairpin','山地发夹弯':'hairpin','平地发夹弯':'hairpin-turn','连续S弯':'s-bend',
     '麋鹿避险':'double-lane-change','坡道起步':'grade-control','hill start':'grade-control',
+    '直线稳速':'straight-lane','礼让行人':'pedestrian-crosswalk','高架桥通行':'bridge-deck',
+    '穿过隧道':'tunnel-entry','drive through tunnel':'tunnel-entry','zebra crossing':'pedestrian-crosswalk',
     '紧急制动':'lead-braking','emergency braking':'lead-braking',
   }))assert.equal(matchingCourseTests(ground,{query})[0]?.id,id,query);
   assert.deepEqual(matchingCourseTests(ground,{query:'平地练习'}).map(x=>x.id),['circle-lap','hairpin-turn']);

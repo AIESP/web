@@ -579,6 +579,10 @@ export function resolveGroundScenario(id,network) {
 }
 
 const relatedTerms={
+  'straight-lane':['直线稳速','直线行驶','lane keeping','cruise control'],
+  'pedestrian-crosswalk':['行人过街','礼让行人','行人横穿','zebra crossing','yield to pedestrian'],
+  'bridge-deck':['高架桥通行','跨线桥','elevated road','overpass deck'],
+  'tunnel-entry':['穿过隧道','穿山隧道通行','进出隧道','drive through tunnel'],
   hairpin:['发夹弯通行','山地发夹弯','Hairpin turn'],
   'hairpin-turn':['平地发夹弯','Hairpin drive'],
   's-bend':['S 弯通行','连续S弯'],

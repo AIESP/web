@@ -1,5 +1,6 @@
+import {roadObjectives} from './road-titles.js';
 import {roadScenarioIds} from './road-run-ids.js';
-import {formatRoad as fmt,gateName,outcomeLabel,roadMeasurements} from './road-ui-results.js';
+import {formatRoad as fmt,gateName,outcomeLabel,roadMeasurements,trafficStop} from './road-ui-results.js';
 import {confirmedLap,isRoadTest,lapProblem,lapTitle,roadRows,roadVerdict} from '../../playground/lap-result.js';
 
 const put=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
@@ -30,7 +31,8 @@ export function createRoadLauncher({scene,actions,create,button,tr,start,newExam
   const describe=()=>{
     one.dataset.route=chooser.value;
     one.title=label(chooser.value)+tr(' · 重新定位到起点后发车',' · Reset to the start and drive');
-    chooser.title=label(chooser.value);
+    const objective=roadObjectives[chooser.value];
+    chooser.title=label(chooser.value)+(objective?' · '+tr(...objective):'');
   };
   chooser.addEventListener('change',describe);
   single.append(chooser,one);options.append(run,single,last);
@@ -106,7 +108,7 @@ export function roadReport(s){
         const controllers=feedback.controllers.map(({id,startTimeS,endTimeS,dropped})=>({id,startTimeS,endTimeS,dropped}));
         row.guidanceFeedback={controllers,maxSteerGapS,maxPoseGapMs};
       }
-      row.lapEndpoint=scenarioId==='lead-braking'?'brake-trigger':'finish-line';
+      row.lapEndpoint=trafficStop(scenarioId)?'brake-trigger':'finish-line';
     }
     return row;
   });
@@ -175,7 +177,7 @@ export function createRoadPanel({create,button,tr,controls,download}){
     if(info.length)body.append(create('div',info.join(' · '),'v3-road-proof'));
     const limits=[];
     const add=(name,value,unit='m')=>{if(Number.isFinite(value))limits.push(name+' '+value+' '+unit);};
-    add(a.scenarioId==='lead-braking'?tr('制动触发用时 ≤','Time to trigger ≤'):tr('过线用时 ≤','Time to finish ≤'),a.maxTimeS,'s');
+    add(trafficStop(a.scenarioId)?tr('制动触发用时 ≤','Time to trigger ≤'):tr('过线用时 ≤','Time to finish ≤'),a.maxTimeS,'s');
     add(tr('横偏 ≤','Offset ≤'),a.maxAllowedErrorM);
     add(tr('停车距终点 ≤','Stop offset ≤'),a.finishToleranceM);
     add(tr('朝向偏差 ≤','Heading error ≤'),a.headingToleranceDeg,'°');
@@ -189,7 +191,23 @@ export function createRoadPanel({create,button,tr,controls,download}){
     add(tr('响应 ≤','Response ≤'),l.maxReactionTimeS,'s');
     add(tr('制动距离 ≤','Braking distance ≤'),l.maxBrakingDistanceM);
     add(tr('最小净距 ≥','Min clearance ≥'),l.minGapM);add(tr('停车净距 ≤','Final clearance ≤'),l.maxStoppingGapM);
+    add(tr('稳速目标','Cruise target'),l.targetSpeedMps,'m/s');add(tr('速度偏差 ≤','Speed error ≤'),l.maxSpeedErrorMps,'m/s');
+    add(tr('稳速时间 ≥','Cruise duration ≥'),l.minSteadySeconds,'s');
+    add(tr('停止线净距 >','Stop line gap >'),l.minStopLineGapM);
+    add(tr('停止线净距 ≥','Stop line gap ≥'),l.minLineGapM);add(tr('停车距停止线 ≤','Final line gap ≤'),l.maxLineGapM);
+    add(tr('让行时车速 ≤','Yield speed ≤'),l.maxYieldSpeedMps,'m/s');
+    add(tr('桥下净空 ≥','Underpass clearance ≥'),l.minDeckClearanceM);
+    add(tr('桥面高度 ≥','Deck height ≥'),l.minDeckHeightM);
+    add(tr('护栏净距 >','Barrier margin >'),l.minGuardrailClearanceM);add(tr('倾角 ≤','Tilt ≤'),l.maxTiltDeg,'°');
+    add(tr('隧道全长','Tunnel length'),l.coveredDistanceM);
+    add(tr('侧墙净距 >','Wall clearance >'),l.minWallClearanceM);add(tr('顶部净距 >','Overhead clearance >'),l.minRoofClearanceM);
+    add(tr('车尾驶出 >','Rear past exit >'),l.minExitClearanceM);
     if(limits.length)body.append(create('div',limits.join(' · '),'v3-road-limits'));
+    if(a.scenarioId==='pedestrian-crosswalk')body.append(create('div',tr(
+      '仿真器根据车辆和行人的位置、速度判断是否需要让行。车辆须在行人进入本车道前至少 0.2 秒停稳，等到行人走到对面。',
+      'Simulator positions and speeds trigger yielding. Stop at least 0.2 s before the pedestrian enters the lane and wait for them to reach the other side.'),'v3-road-limits'));
+    if(a.scenarioId==='tunnel-entry')body.append(create('div',tr(
+      '验证整车能否安全通过隧道，未测相机曝光或视觉识别。','Checks physical clearance through the tunnel. Exposure and visual perception are untested.'),'v3-road-limits'));
     if(a.scenarioId==='lead-braking')body.append(create('div',tr(
       '制动响应从前车刹车算到本车持续降速至少 10%。制动距离从发出停车指令算到停稳。',
       'Response starts when the lead vehicle brakes and ends at a sustained 10% drop in speed. Braking distance runs from the stop command to rest.'),'v3-road-limits'));
@@ -228,9 +246,11 @@ export function createRoadPanel({create,button,tr,controls,download}){
   function readings(now){
     if(!now?.samples||!Number.isFinite(now.stationM))return tr(
       '每段重新定位到起点，由仿真器引导转向。','Resets at each start. Simulator-guided steering.');
-    // A moving leader determines when to brake. The end of the lane is
-    // only a safety boundary, never a target for the driver.
-    const position=now.scenarioId==='lead-braking'?
+    // Traffic stops are event-driven. The route end is a safety boundary.
+    const position=now.scenarioId==='pedestrian-crosswalk'?
+      [tr('距停止线 ','Stop line ')+fmt(now.metrics?.lineGapM,'m'),
+        now.metrics?.roadCleared?tr('行人已通过','Pedestrian clear'):tr('行人已走 ','Pedestrian travel ')+fmt(now.metrics?.pedestrianTravelM,'m')]:
+      now.scenarioId==='lead-braking'?
       [fmt(now.totalCourseDistanceM,'m'),tr('最小净距 ','Min gap ')+fmt(now.metrics?.minGapM,'m')]:
       [tr('本段 ','')+now.stationM.toFixed(2)+' / '+fmt(now.routeLengthM,'m'),
         tr('检查点 ','Gates ')+now.checkpoints+'/'+now.gateCount];

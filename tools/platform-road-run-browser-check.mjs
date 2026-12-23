@@ -34,7 +34,9 @@ async page=>page.evaluate(async()=>{
         verify(m.roadCleared===true&&positive(m.pedestrianSpeedMps)&&positive(m.pedestrianTravelM)&&
           positive(m.crossingS)&&m.conflictS>=l.minConflictS&&m.yieldLeadS>=.2&&m.yieldLeadS<m.crossingS&&
           within(m.maxYieldSpeedMps,0,l.maxYieldSpeedMps),'stop before pedestrian entry and hold until clear');
-        verify(within(m.triggerLineGapM,m.lineGapM,1.25)&&m.minLineGapM>=l.minLineGapM&&
+        // Centimetres of backwards creep while waiting can increase the final margin.
+        // The nearest sample must precede or match both the trigger and final gaps.
+        verify(within(m.triggerLineGapM,m.minLineGapM,1.25)&&m.minLineGapM>=l.minLineGapM&&
           within(m.lineGapM,m.minLineGapM,l.maxLineGapM)&&Number.isFinite(m.minLaneClearanceM)&&m.minLaneClearanceM>=0,
           'stop before the zebra crossing and stay in lane');
       }

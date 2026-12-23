@@ -4,6 +4,10 @@
 // own ID so bookmarks never silently trigger a different driving test.
 const drives=new Map([
   ['stackoma-road-series','road-series'],
+  ['stackoma-straight','straight-lane'],
+  ['stackoma-crosswalk','pedestrian-crosswalk'],
+  ['stackoma-bridge','bridge-deck'],
+  ['stackoma-tunnel','tunnel-entry'],
   ['stackoma-mountain','hairpin'],
   ['stackoma-s-bend','s-bend'],
   ['stackoma-moose','double-lane-change'],

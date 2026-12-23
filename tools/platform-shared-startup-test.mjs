@@ -80,6 +80,8 @@ test('a source-less API share is explicitly a preview, never an autostart promis
 test('road test demo URLs are explicit and isolated from old practice routes, saved projects and commands',()=>{
   const base='https://example.org/web/platform/?workbench=pro&lang=zh-CN';
   for(const [route,id] of Object.entries({
+    'straight-lane':'stackoma-straight','pedestrian-crosswalk':'stackoma-crosswalk',
+    'bridge-deck':'stackoma-bridge','tunnel-entry':'stackoma-tunnel',
     'road-series':'stackoma-road-series',hairpin:'stackoma-mountain','s-bend':'stackoma-s-bend',
     'double-lane-change':'stackoma-moose','grade-control':'stackoma-hill-start','lead-braking':'stackoma-braking',
     'hairpin-turn':'stackoma-hairpin','circle-lap':'stackoma-lap',

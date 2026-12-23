@@ -1,3 +1,4 @@
+import {roadTitles,roadObjectives} from '../examples/stackoma-v6/road-titles.js';
 import {roadScenarioIds} from '../examples/stackoma-v6/road-run-ids.js';
 import {courseMap} from './course-map.js';
 import {courseScenarioGroups,matchingCourseTests,resolveCourseScenario} from './scenario-catalog.js';
@@ -139,16 +140,18 @@ export function openCourseBrowser({doc,preset,selectedId,activeId,tr,create,butt
     }
   }
 
+  const inSeries=entry=>category.value==='road-series'&&entry.guidedRun?.series;
+  const titleOf=entry=>tr(...(inSeries(entry)?roadTitles[entry.id]:entry.name));
   function choose(next){
     item=next;
     for(const card of cards.children)if(card.dataset.scenarioId)card.setAttribute('aria-pressed',String(card.dataset.scenarioId===item?.id));
     markPins();
     locator.textContent=item?label(item.zoneId):tr('选择一个区域','Choose an area');
-    selection.textContent=item?tr(...item.name):tr('未选择测试项目','No test selected');
+    selection.textContent=item?titleOf(item):tr('未选择测试项目','No test selected');
     preview.disabled=!item?.view;
     info.replaceChildren();
     if(!item)return;
-    info.append(create('strong',tr(...item.name)),create('p',tr(...item.goal)));
+    info.append(create('strong',titleOf(item)),create('p',tr(...(inSeries(item)?roadObjectives[item.id]:item.goal))));
     if(item.spawn){
       const point=item.spawn.positionM.map(v=>Number(v.toFixed(2))).join(', ');
       info.append(create('small',tr('起点','Start')+' · X, Y, Z  ('+point+') m'));
@@ -167,7 +170,7 @@ export function openCourseBrowser({doc,preset,selectedId,activeId,tr,create,butt
     for(const candidate of shown){
       const card=button('',()=>choose(candidate),'v3-course-card');
       card.dataset.scenarioId=candidate.id;
-      const text=create('span'),name=create('strong',tr(...candidate.name));
+      const text=create('span'),name=create('strong',titleOf(candidate));
       text.append(name,create('small',label(candidate.zoneId)));
       if(candidate.guidedRun?.series){
         const n=roadScenarioIds.indexOf(candidate.id)+1;

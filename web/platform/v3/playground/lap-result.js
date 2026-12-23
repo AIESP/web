@@ -92,7 +92,7 @@ function roadEvidence(s,tr){
   if(s.stage==='idle'){
     if(!s.canStart)return [lapProblem(s,tr)];
     return [tr('仿真 → 场景 → ','Simulate → Scene → ')+title+(series?
-      tr('，依次测试 5 段道路，每段重新定位。',' runs five tests, resetting at each start.'):
+      tr(`，依次测试 ${rows.length} 段道路，每段重新定位。`,` runs ${rows.length} tests, resetting at each start.`):
       tr(' → 跑单项，自动定位到该段起点。',' → Run test resets to this start.'))];
   }
   if(s.active){
