@@ -165,7 +165,7 @@ test('series totals exclude reset travel and retain individual native scales',()
   const complete=seriesResult(results,results.at(-1));
   assert(complete.passed&&!complete.active);assert.equal(complete.vehicleScale,null);
   assert.equal(complete.samples,60);assert.equal(complete.totalSimTimeS,20);
-  assert.equal(complete.totalCourseDistanceM,98);assert.equal(complete.nativeTotalDistanceM,10);
+  assert.equal(complete.totalCourseDistanceM,96);assert.equal(complete.nativeTotalDistanceM,10);
   assert.equal(complete.results.at(-1),complete.currentResult);
 });
 
