@@ -3218,8 +3218,8 @@
     },
     {
       "path": "docs/platform/playgrounds.md",
-      "sha256": "7b24f3b673f510286af0696d4f39588084bbaceaf4fd4e710607238aed490f18",
-      "bytes": 31691,
+      "sha256": "704ee9569e5d03019fd3c0dfbb0cae60b5f98b3120a3aa1c46292e269d94c57b",
+      "bytes": 31853,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "919eb597536e934a9b8115eb40e56c8b0d610e5d0f213ba862898d87a39195ae"

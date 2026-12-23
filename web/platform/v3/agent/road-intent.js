@@ -23,11 +23,11 @@ const cases=[
 // These catalog entries share words with drivable cases. They must never
 // resolve to a neighbouring drive, even when the prompt also says “one lap”.
 const otherArea=/桥下|桥面(?:下|以下)|桥底|桥洞|下穿|跨海|拱桥|桁架桥|铁路桥|公铁两用|穿山隧道|弯曲隧道|驶出隧道|隧道(?:内|出口|弯道|定位丢失)|鬼探头|遮挡.{0,12}行人|行人.{0,12}遮挡|多人连续过街|右转遇行人|\b(?:underpass|(?:under|below|underneath) (?:the |a )?bridge|(?:sea|arch|truss|rail)[- ]bridge|(?:curved|mountain)[- ]tunnel|tunnel[- ](?:driving|interior|exit|bend)|gnss[- ]loss|occluded[- ]pedestrian|pedestrian[- ](?:occlusion|behind)|successive[- ]pedestrians?)\b/i;
-const series=/道路联测|道路(?:系列|套件|综合测试)|路网(?:联测|测试)|路测全套|(?:全套|整套)道路测试|\broad[- ](?:series|tests|suite)\b/i;
+const series=/道路联测|道路(?:系列|套件|综合测试)|路网(?:联测|测试)|路测全套|(?:全套|整套|全系列)道路测试|道路全系列测试|\broad[- ](?:series|tests|suite)\b/i;
 const multipleTests=/(?:全套|整套)测试|(?:全部|所有|多个)\s*(?:道路)?(?:场景|用例|case)|\b(?:test suite|all (?:tests|cases))\b/i;
 const caseCount=/(\d+|[一二两三四五六七八九十]+)\s*(?:个|项)\s*(?:道路)?(?:场景|用例|case|测试)|\b(\d+) (?:road )?(?:tests|cases)\b/i;
 const vehicleContext=/小车|驾驶|场地|道路|路网|路测|Stackoma|\b(?:car|vehicle|driving|road|playground)\b/i;
-const lap=/[一1]圈|跑圈|圈速|\blaps?\b/i;
+const lap=/[一1]\s*圈|跑圈|圈速|\blaps?\b/i;
 const currentTest=/playground_lap_(?:status|run|stop)|路测|路线测试|(?:结束|停止|取消|中止)(?:当前|本次)(?:测试|联测)|(?:Stackoma|小车).{0,16}(?:进度|停稳|停车|停下|停住)|\b(?:drive|driving test) (?:progress|status|results?)\b/i;
 const stop=/^(?:请|即刻|立刻|马上|赶紧|现在|帮我|先|快|立即|给我|把车|让车|把小车|让小车|小车|Stackoma|\s|，|,)*(?:停车(?!场|位置|距离)|停下|停住|中止|终止|停止|取消)|playground_lap_stop|^(?:please |immediately |now )*(?:stop|cancel|abort)\b/i;
 // A request to brake the moving vehicle never starts the braking exercise.
@@ -37,9 +37,26 @@ const brakeExercise=/(?:跑|试试|运行|测试)\s*(?:一次|一轮|个|一下|
 const softwareTest=/单元测试|脚本|语法|源?代码|函数|\b(?:unit[- ]tests?|scripts?|code|functions?|syntax)\b/i;
 const hypothetical=/如果|假如|假设|假定|假想|要是|若(?:是|想|要|让|跑|执行|运行)|\b(?:if|suppos(?:e|ing)|assuming|imagine|hypothetically)\b/i;
 const brakeNow=/^(?:(?:请|马上|现在|立刻|立即|执行|赶紧|快|让小车|让车|小车|Stackoma)[\s，,]*)*(?:紧急制动|紧急刹车|急刹车?)(?:一下)?[！!。 .]*$|^(?:please )?emergency stop(?: now)?[!. ]*$/i;
+// “转一圈” can also mean rotating a part, wheel or camera. Leave those
+// requests to the appropriate workbench tools, even with a verb like 启动.
+const rotation=/(?:原地|就地|[自旋]$|顺时针|逆时针|车轮|轮胎|轮子|[前后]轮|舵机|关节|转轴|电机|马达|风扇|机械臂|头部|车头|云台|镜头|视角|相机|机位|摄像头|模型|部件|零件|转台|方向盘|\b(?:axle|wheel|motor|servo|camera|joint)\b)/i;
+const spin=/转动?\s*[一1]\s*圈/;
+const outing=/[转走]\s*[一1]\s*圈/;
+function requestsDrive(text){
+  if(launch.test(text))return true;
+  const trip=outing.exec(text);
+  if(!trip)return false;
+  const subject=text.slice(0,trip.index);
+  return vehicleContext.test(subject)||series.test(subject)||hairpin.test(subject)||/试验场|测试场|车辆|让车/.test(subject);
+}
 function routeFor(text){
+  const turn=spin.exec(text);
+  if(turn){
+    const subject=text.slice(0,turn.index).trimEnd();
+    if(rotation.test(subject)||/(?:把|将)\s*(?:Stackoma|小车|车辆)\s*$|(?:Stackoma|小车|车辆)\s*的[^，。！？,.;!?\n]*$/i.test(subject))return;
+  }
   if(hairpin.test(text)&&meeting.test(text))return;
-  if(otherArea.test(text))return launch.test(text)?null:undefined;
+  if(otherArea.test(text))return requestsDrive(text)?null:undefined;
   const routes=cases.filter(([,pattern])=>pattern.test(text)).map(([id])=>id);
   if(brakeNow.test(text))return null;
   if(brakeAlias.test(text)&&!routes.includes('lead-braking')){
@@ -71,14 +88,14 @@ const setup=/放(?:一下|好)?(?:小车|车)|设(?:一下)?起点|起点.{0,12}
 const noSetup=/不(?:要|用|必)?(?:设置|改|换|动)(?:场地|起点)|\b(?:do not|don't|without) (?:change|set|switch)/i;
 const preserveWeather=/(?:保留|保持|不改|不变|沿用|不要|别)[^，。!?！？,;；\n]{0,18}(?:条件|天气|环境|光照|湿路|晴天|雨|雪)|\b(?:keep|preserve|without changing)\b.{0,35}\b(?:conditions|weather|lights|lighting|rain)\b/i;
 const conditions=[['rain',/雨|湿路|\brain(?:y)?\b/i],['snow',/雪|\bsnow(?:y)?\b/i],['clear',/晴|干路|\b(?:clear|dry daylight)\b/i]];
-const noDrive=/(?:别|勿|不(?:需要|用|必|要|准|许|想)?|无需|禁止|暂不|不能)[^，。；!?！？\n]{0,18}(?:开车|发车|跑|启动|运行|执行|绕|行驶|开动|移动车辆|试驾|测试|试试|穿过|过桥)|\b(?:don['’]t|do not|without|never|no|cannot|not|avoid)\b[^.,;!?\n]{0,35}\b(?:run|driv|start|launch|test|mov|try|cross|enter|go through)/i;
+const noDrive=/(?:别|勿|不(?:需要|用|必|要|准|许|想)?|无需|禁止|暂不|不能)[^，。；!?！？\n]{0,18}(?:开车|发车|跑|启动|运行|执行|绕|[转走]\s*[一1]\s*圈|行驶|开动|移动车辆|试驾|测试|试试|穿过|过桥)|\b(?:don['’]t|do not|without|never|no|cannot|not|avoid)\b[^.,;!?\n]{0,35}\b(?:run|driv|start|launch|test|mov|try|cross|enter|go through)/i;
 const preview=/预览|看一下|看看|定位|查看地图|地图上|\b(?:preview|view|locate|map)\b/i;
 const inspect=/^(?:请|帮我|给我|先|麻烦|只|仅|想|我)*\s*(?:查看|看|显示|找出|展示)|^(?:please )?(?:show|where)\b/i;
 const questionWords=/什么|哪些|多久|几[个项秒段种]|多长|多少|请问|问一下|如何|怎么|为何|能否|是否|能不能|可否|吗|么[？?。]?$|[？?]|可不可以|能跑/i;
-const inquiry=/想知道|想了解|说明一下|示例|举例|范例|代码片段|按钮|准备好|准备情况|准备条件|启动条件|发车条件|只(?:查|检查|问|需说明|需要说明)|解释|讲解|说说|介绍|步骤|教程|链接|查询|进度|状态|方案|计划|流程|原理|写法|用法|含义|跑了|跑完了|跑过|已经|\b(?:ready|readiness|requirements?|how|whether|explain|describe|instructions?|what|why|can|could|would|should|did|has|status|progress|tutorial|example|sample|button|guide|help me understand|where|when|will|does|is the)\b/i;
+const inquiry=/想知道|想了解|我说的|是指|意思是|说明一下|示例|举例|范例|代码片段|按钮|准备好|准备情况|准备条件|启动条件|发车条件|只(?:查|检查|问|需说明|需要说明)|解释|讲解|说说|介绍|步骤|教程|链接|查询|进度|状态|方案|计划|流程|原理|写法|用法|含义|跑了|跑完了|跑过|已经|\b(?:ready|readiness|requirements?|how|whether|explain|describe|instructions?|what|why|can|could|would|should|did|has|status|progress|tutorial|example|sample|button|guide|help me understand|where|when|will|does|is the)\b/i;
 const checkFirst=/^(?:请|帮我|给我|先|麻烦|仅|只)*\s*(?:检查|了解|确认|说明|分析|查询|查一下|查查|告诉我|讲讲|问问|描述)|^(?:please )?(?:inspect|check|read|tell|list)\b/i;
 const launch=/跑(?!道|法|过|了)|绕(?:圈|[一1]周)|行驶|发车|启动|运行|开车|开[一1]圈|走一趟|执行|试试|试驾|来(?:个|一)|做(?:个|一次|一轮)?道路联测|测试一下|测试(?:山地|平地)?(?:发[卡夹]弯|[sＳ]\s*弯|麋鹿|前车|双移线|上下坡|坡道起步|直道|直线保持|斑马线|人行横道|行人让行|高架桥|桥面|过桥|(?:穿越|进入)?隧道)|playground_lap_run|\b(?:run|drive|launch|try|take|test|start)\b(?=\s+(?:the |a |an |one |through |across |over |Stackoma|road|hairpin|s-bend|s bend|double|grade|lead|moose|uphill|hill|flat|mountain|circle|straight|crosswalk|pedestrian|zebra|bridge|elevated|tunnel|this |all ))|\b(?:go through (?:the |a )?tunnel|cross (?:the |a )?bridge)\b/i;
-const afterSetup=/(?:然后|再|接着|并|随后|，|,).{0,10}(?:跑|行驶|发车|开车|开一圈|试试|走一趟|启动(?:小车|测试|车辆|仿真))|\b(?:then|and) (?:run|drive|launch|start)\b/i;
+const afterSetup=/(?:然后|再|接着|并|随后|，|,).{0,10}(?:跑|行驶|发车|开车|[开转走]\s*[一1]\s*圈|试试|走一趟|启动(?:小车|测试|车辆|仿真))|\b(?:then|and) (?:run|drive|launch|start)\b/i;
 const previewOnly=/[仅只](?:需|要|想)?(?:预览|查看|看|定位)|\bpreview only\b|\bonly preview\b/i;
 
 const authoring=/(?:写|改|开发|实现|生成|设计).{0,36}(?:固件|代码|程序|算法|函数|脚本)|\b(?:write|edit|develop|implement|generate|design)\b.{0,55}\b(?:code|firmware|program|algorithm|function|script)\b/i;
@@ -97,14 +114,14 @@ export function roadIntent(text,prompt,readOnly){
   const unavailable=otherArea.test(text)||(routeId==='road-series'?!roadScenarioIds.length:
     !!routeId&&!['circle-lap','hairpin-turn'].includes(routeId)&&!roadScenarioIds.includes(routeId));
   const beforeReport=action.split(reportTail,1)[0];
-  const reporting=beforeReport!==action&&launch.test(beforeReport)&&!history.test(beforeReport);
+  const reporting=beforeReport!==action&&requestsDrive(beforeReport)&&!history.test(beforeReport);
   const subject=reporting?beforeReport:prompt;
   const reviewRun=(history.test(text)||resultRequest.test(text))&&!newRun.test(text)&&!reporting;
   // Questions about a result may follow a real command. A condition or
   // hypothetical before that command must still keep the drive unavailable.
   const condition=action.search(hypothetical);
   const question=questionWords.test(subject)||inquiry.test(subject)||checkFirst.test(text)||
-    (condition>=0&&!launch.test(action.slice(0,condition)));
+    (condition>=0&&!requestsDrive(action.slice(0,condition)));
   const previewOnlyRequest=!reviewRun&&(previewOnly.test(text)||!question&&inspect.test(text)||preview.test(text)&&!reporting);
   const locked=readOnly||reviewRun||previewOnlyRequest||question;
   const stopOnly=!locked&&(stop.test(action)||brakeNow.test(action))&&
@@ -113,7 +130,7 @@ export function roadIntent(text,prompt,readOnly){
   const setupOnly=!locked&&!stopOnly&&wantsPad&&(!afterSetup.test(text)||noDrive.test(prompt));
   const keepConditions=setupOnly&&preserveWeather.test(prompt);
   const conditionSet=setupOnly&&!keepConditions?conditions.find(([,pattern])=>pattern.test(prompt))?.[0]:undefined;
-  const asksToDrive=routeId==='lead-braking'&&!leadBrake.test(action)?brakeExercise.test(action):launch.test(action);
+  const asksToDrive=routeId==='lead-braking'&&!leadBrake.test(action)?brakeExercise.test(action):requestsDrive(action);
   const driveRequested=!!routeId&&!unavailable&&!locked&&!stopOnly&&!setupOnly&&!noDrive.test(prompt)&&asksToDrive;
   const ready=!previewOnlyRequest&&!reviewRun&&!stopOnly&&!setupOnly&&!driveRequested;
   return {lap:true,routeId,startId:routeId==='road-series'?roadScenarioIds[0]:routeId,

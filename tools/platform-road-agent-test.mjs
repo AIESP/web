@@ -21,9 +21,28 @@ const definitions=[...changes,status,view,'playground_status','playground_trial_
 }));
 const tr=zh=>zh;
 
+test('rotating the view, model or joint never requests a road trip',()=>{
+  for(const prompt of ['启动车轮让它转一圈','让 Stackoma 运行一次，原地转一圈','试试让观察相机绕车转一圈',
+    '让小车的左前轮转 1 圈','启动一下，让 axle 转一圈','试试让舵机转一圈','把 Stackoma 模型旋转一圈',
+    '让车轮转动一圈','让镜头绕着 Stackoma 转一圈','启动后让 Stackoma 的头部转一圈',
+    '启动后让小车的雷达转一圈','把 Stackoma 转一圈','将小车转一圈','试试让机械臂的关节转一圈']){
+    const focus=taskFocus(prompt);
+    assert(!focus.lap&&!focus.driveRequested,prompt);
+    assert(!createToolDiscovery(definitions,{prompt}).snapshot().enabledNames.includes(run),prompt);
+  }
+  for(const prompt of ['转一圈','让 Stackoma 转一圈吗？','转一圈是什么意思','只预览小车转一圈的路线',
+    '让小车在试验场里不要转一圈，先试试相机','不要让小车在场地转一圈','上次让小车转一圈的结果',
+    '假如让 Stackoma 转一圈，报告每段是否通过','只读，检查小车转一圈的条件','我说的让 Stackoma 转一圈是指道路联测']){
+    const f=taskFocus(prompt);
+    assert(!f.driveRequested&&!f.stopOnly&&!f.setupOnly,prompt);
+  }
+});
+
 test('explicit drives bind one route in both languages, including both named practice areas',()=>{
   const prompts={
-    'road-series':['让 Stackoma 跑一圈','让小车在原来的场地跑一圈，完成多个 case','执行道路联测','跑完整套道路测试',
+    'road-series':['让 Stackoma 跑一圈','让小车在原来的场地跑一圈，完成多个 case',
+      '让 Stackoma 转一圈','让小车在试验场转一圈，按顺序报告每段是否通过和停车证据。',
+      '让小车在场地里走一圈','让车辆转一圈','在中国道路综合试验场转 1 圈','执行全系列道路测试','执行道路联测','跑完整套道路测试',
       'Drive one lap with Stackoma.','Run the road tests and report the results.','Run road-series',
       '让 Stackoma 跑一圈，按顺序报告每段是否通过和停车证据。','跑一圈，然后按次序列出每段是否通过。',
       '跑一圈，检查是否通过。','跑一圈试试，汇报每个 case 的用时','跑一圈，告诉我用了多少秒',
@@ -34,7 +53,7 @@ test('explicit drives bind one route in both languages, including both named pra
       'Try the zebra crossing','Run the pedestrian crossing test','Test crosswalk yielding'],
     'bridge-deck':['跑高架桥面','试试桥面通行','测试过桥','Run bridge-deck','Drive across the bridge','Cross the bridge'],
     'tunnel-entry':['跑个隧道','测试穿越隧道','试试进入隧道','Run tunnel-entry','Drive through the tunnel','Go through a tunnel'],
-    hairpin:['跑个发卡弯','带小车跑一次山路发夹弯','试试盘山公路发卡弯','Drive the mountain hairpin','Run a hairpin turn'],
+    hairpin:['跑个发卡弯','让小车去山地发卡弯转一圈','带小车跑一次山路发夹弯','试试盘山公路发卡弯','Drive the mountain hairpin','Run a hairpin turn'],
     's-bend':['跑一下连续 S 弯','让车试跑 S 形弯','Run an S-bend','Drive the S curve'],
     'double-lane-change':['跑一次麋鹿测试','测试双移线','Run double-lane-change','Try the moose test','Run the double lane change test'],
     'grade-control':['测试坡道起步','运行上下坡测试','请运行坡道起步并逐项核对是否溜车','Run grade-control','Try the hill start'],
