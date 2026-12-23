@@ -1,7 +1,8 @@
 import {playgroundPreset} from './presets.js';
 import {sampleRoadAlignment} from './road-geometry.js';
 
-const scale=10,deg=180/Math.PI;
+const scale=10,deg=180/Math.PI,maxOffsetM=.45,turnToleranceDeg=12;
+const round=value=>Number.isFinite(value)?Number(value.toFixed(4)):null;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[2]-b[2]);
 
@@ -25,9 +26,10 @@ function nearest(parts,positionM){
     const {a,x,z,lengthM}=part;
     const dx=positionM[0]-a[0],dz=positionM[2]-a[2];
     const along=dx*x+dz*z,side=dz*x-dx*z;
-    const d2=side*side+Math.max(0,-along,along-lengthM)**2;
+    const over=Math.max(0,part===parts[0]?0:-along,part===parts.at(-1)?0:along-lengthM);
+    const d2=side*side+over*over;
     if(d2>=best)continue;
-    best=d2;offsetM=side;
+    best=d2;offsetM=Math.sign(side||1)*Math.sqrt(d2);
     stationM=part.stationM+Math.min(lengthM,Math.max(0,along));
   }
   return {stationM,offsetM};
@@ -48,6 +50,7 @@ function bends(network,spawn){
     // Last vertex of a continuous run of the same signed curvature.
     Object.assign(turns.at(-1),{at:centre[i].stationM,yaw:centre[i].yaw});
   }
+  if(turns.map(t=>t.direction).join(',')!=='-1,1,-1')throw new TypeError('Expected three opposing S-bend turns.');
   const track=segments(pathM);
   const gates=turns.map(({at},i)=>({id:['right-bend','left-bend','final-right'][i],
     stationM:nearest(track,lane(at)).stationM}));
@@ -61,14 +64,39 @@ function laneChange(network,spawn){
   const pathM=[spawn,...fixture.pathM.map(p=>p.slice())],centre=segments(pathM);
   const gates=['entry','avoid','hold','return'].map((id,i)=>({id,stationM:centre[[1,3,4,5][i]].stationM}));
   const cones=network.objects.filter(o=>o.solid&&o.cone&&o.testFixtureId==='double-lane-change');
+  if(!cones.length)throw new TypeError('Missing lane-change cones.');
   const half=fixture.corridorWidthM/2;
   return {pathM,gates,centre,lo:-half,hi:half,cones,shiftM:fixture.lateralOffsetM};
 }
 
-// Nominal outer tyre width (not the narrow contact band) and the furthest
-// front gripper / rear chassis edges from the V6 plant, relative to chassis.
-const halfWidth=(.101477+.05334/2)*scale,front=.204*scale,rear=.173*scale;
-function clearance(course,pos,yaw){
+// Plant dimensions in device metres, projected at course scale. Use the
+// full visible tyre, including steering and camber. The 12 mm crown used
+// for rolling contacts alone would understate the width at the cones.
+const tyreRadius=.05461*scale,tyreHalfWidth=.05334*scale/2;
+const vector=(p,n)=>Array.isArray(p)&&p.length===n&&p.every(Number.isFinite);
+function footprint(pos,yaw,wheels){
+  if(wheels===undefined){
+    // Pose-only traces can still be checked against the nominal overall box.
+    return [{pos,yaw,halfWidth:.101477*scale+tyreHalfWidth,front:.204*scale,rear:.173*scale}];
+  }
+  if(!Array.isArray(wheels)||wheels.length!==4)return null;
+  const boxes=[
+    {pos,yaw,halfWidth:.099*scale,front:.081*scale,rear:.173*scale},
+    {pos,yaw,halfWidth:.05*scale,front:.204*scale,rear:0},
+  ];
+  for(const id of ['wheel-rf','wheel-lf','wheel-lr','wheel-rr']){
+    const wheel=wheels.find(w=>w?.id===id);
+    if(!vector(wheel?.positionM,3)||!vector(wheel.rotation,4)||Math.abs(Math.hypot(...wheel.rotation)-1)>.01)return null;
+    // The local X axle is independent of wheel spin.
+    const [x,y,z,w]=wheel.rotation;
+    const ax=1-2*(y*y+z*z),ay=2*(x*y+z*w),az=2*(x*z-y*w);
+    const halfWidth=tyreHalfWidth*Math.hypot(ax,az)+tyreRadius*Math.abs(ay);
+    boxes.push({pos:wheel.positionM.slice(),yaw:Math.atan2(-az,ax),halfWidth,front:tyreRadius,rear:tyreRadius});
+  }
+  return boxes;
+}
+
+function clearance(course,{pos,yaw,halfWidth,front,rear}){
   const c=Math.cos(yaw),s=Math.sin(yaw);
   let lane=Infinity,cone=Infinity;
   for(const side of [-halfWidth,halfWidth])for(const along of [-rear,front]){
@@ -89,11 +117,17 @@ function createJudge(course){
   const metrics={minLaneClearanceM:Infinity,maxYawRateDegS:0,...(turns?
     {peakLeftDeg:0,peakRightDeg:0}:{minConeClearanceM:Infinity,maxShiftM:0,returnErrorM:null})};
   let prior,initialYaw,next=0,failure;
-  const result=()=>({failure,metrics:{...metrics}});
-  function sample({positionM,rotation,stationM,timeS}){
+  function result(){
+    const values=Object.fromEntries(Object.entries(metrics).map(([key,value])=>[key,round(value)]));
+    if(prior)values.envelope=prior.boxes.length===1?'chassis-box':'wheel-poses';
+    return {failure,metrics:values};
+  }
+  function sample({positionM,rotation,stationM,timeS},raw){
     if(failure)return result();
     const [a,b,c,d]=rotation;
     const yaw=Math.atan2(2*(a*c+b*d),1-2*(a*a+b*b));
+    const boxes=footprint(positionM,yaw,raw?.wheels);
+    if(!boxes||prior&&prior.boxes.length!==boxes.length){failure='no-pose';return result();}
     initialYaw??=yaw;
     const angle=wrap(yaw-initialYaw)*deg,shift=course.pathM[0][0]-positionM[0];
     if(turns){
@@ -103,29 +137,36 @@ function createJudge(course){
       metrics.maxShiftM=Math.max(metrics.maxShiftM,shift);
       if(stationM>=gates.at(-1).stationM)metrics.returnErrorM=Math.abs(shift);
     }
-    // Check the swept box between observations, including during braking.
-    // Only actual poses can satisfy a gate.
-    const delta=prior?wrap(yaw-prior.yaw):0;
-    const steps=prior?Math.max(1,Math.ceil((distance(positionM,prior.pos)+2.5*Math.abs(delta))/.1)):1;
+    // Sweep every footprint between observations, including braking.
+    // Interpolated poses can reject contact but can never satisfy a gate.
     if(prior&&timeS>prior.timeS){
+      const delta=wrap(yaw-prior.yaw);
       metrics.maxYawRateDegS=Math.max(metrics.maxYawRateDegS,Math.abs(delta)*deg/(timeS-prior.timeS));
     }
-    for(let i=1;i<=steps;i++){
-      const t=i/steps;
-      const p=i===steps?positionM:prior.pos.map((v,j)=>v+(positionM[j]-v)*t);
-      const {lane,cone}=clearance(course,p,yaw-delta*(1-t));
-      metrics.minLaneClearanceM=Math.min(metrics.minLaneClearanceM,lane);
-      if(!turns)metrics.minConeClearanceM=Math.min(metrics.minConeClearanceM,cone);
-      if(cone<=0)failure='cone-contact';
-      if(lane<=0)failure??='lane-departure';
+    for(const [index,box] of boxes.entries()){
+      const last=prior?.boxes[index]??box;
+      const turn=wrap(box.yaw-last.yaw);
+      const travel=distance(box.pos,last.pos)+Math.abs(turn)*Math.hypot(box.halfWidth,box.front);
+      if(travel>12){failure='discontinuous';return result();}
+      const steps=Math.max(1,Math.ceil(travel/.05));
+      for(let i=1;i<=steps;i++){
+        const t=i/steps;
+        const pose=i===steps?box:{...box,pos:last.pos.map((v,j)=>v+(box.pos[j]-v)*t),
+          yaw:last.yaw+turn*t,halfWidth:Math.max(last.halfWidth,box.halfWidth)};
+        const {lane,cone}=clearance(course,pose);
+        metrics.minLaneClearanceM=Math.min(metrics.minLaneClearanceM,lane);
+        if(!turns)metrics.minConeClearanceM=Math.min(metrics.minConeClearanceM,cone);
+        if(cone<=0)failure='cone-contact';
+        if(lane<=0)failure??='lane-departure';
+      }
     }
     if(!failure&&next<gates.length&&stationM>=gates[next].stationM){
       if(turns){
-        if(Math.abs(wrap(yaw-turns[next].yaw))*deg>12)failure='missed-turn';
-      }else if(Math.abs(shift-(next===1||next===2?shiftM:0))>.45)failure='missed-lane-change';
+        if(Math.abs(wrap(yaw-turns[next].yaw))*deg>turnToleranceDeg)failure='missed-turn';
+      }else if(Math.abs(shift-(next===1||next===2?shiftM:0))>maxOffsetM)failure='missed-lane-change';
       if(!failure)next++;
     }
-    prior={pos:positionM.slice(),timeS,yaw};
+    prior={boxes,timeS,yaw};
     return result();
   }
   function finish(){
@@ -141,6 +182,8 @@ export function cornerRoute(id,network=playgroundPreset('ground')){
   const zoneId=isBend?'s-bends':'moose';
   const spawn=network.zones.find(zone=>zone.id===zoneId).spawn.positionM.slice();
   const course=isBend?bends(network,spawn):laneChange(network,spawn);
-  return {id,zoneId,scale,pathM:course.pathM,gates:course.gates,maxOffsetM:.45,
+  const limits={minLaneClearanceM:0,...(isBend?{turnToleranceDeg}:
+    {minConeClearanceM:0,minShiftM:course.shiftM-maxOffsetM,maxReturnErrorM:maxOffsetM})};
+  return {id,zoneId,scale,pathM:course.pathM,gates:course.gates,maxOffsetM,limits,
     finishToleranceM:1,headingToleranceDeg:8,maxTimeS:isBend?350:210,createJudge:()=>createJudge(course)};
 }
