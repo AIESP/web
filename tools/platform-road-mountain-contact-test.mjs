@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import rapier from '../web/platform/v3/system/vendor/rapier-3d-compat-0.21.0/rapier.mjs';
 import {createRoadContacts} from '../web/platform/v3/playground/road-contact.js';
+import {playgroundPreset} from '../web/platform/v3/playground/presets.js';
+import {playgroundRotation} from '../web/platform/v3/playground/physics.js';
+import {sampleRoadAlignment} from '../web/platform/v3/playground/road-geometry.js';
+import {unscaleWorldCollider} from '../web/platform/v3/playground/vehicle-scale.js';
 
 await rapier.init();
 
@@ -43,7 +47,7 @@ function bench(t){
     world.contactPairsWith(collider,other=>found.push(other));
     return found;
   }
-  return {world,slab,tire,solve,pairs};
+  return {world,slab,tire,solve,pairs,tiles};
 }
 
 test('a complete strip of short tiles supports rolling, with physical sides, ends and obstacles',t=>{
@@ -91,4 +95,35 @@ test('each wheel collides only with its own grade, retaining each pavement frict
   }
   contacts.dispose();
   world.forEachCollider(c=>assert.notEqual(c.shapeType(),rapier.ShapeType.HalfSpace));
+});
+
+test('the original incline and mountain seams keep their actual heights, normals and friction',t=>{
+  const {world,tire,solve,pairs,tiles}=bench(t),ground=playgroundPreset('ground');
+  const bend=ground.roads.find(road=>road.id==='mountain-hairpin');
+  const grade=ground.roads.find(road=>road.id==='surface-loop');
+  const section=new Set(['mountain-climb',bend.id,'mountain-middle',grade.id]);
+  for(const source of ground.objects){
+    if(source.role!=='road-surface'||!section.has(source.roadId))continue;
+    const item=unscaleWorldCollider(source,10);
+    const tile=world.createCollider(rapier.ColliderDesc.cuboid(...item.sizeM.map(n=>n/2))
+      .setTranslation(...item.positionM).setRotation(playgroundRotation(item.rotationRad)).setFriction(item.friction));
+    tiles.set(tile,item);
+  }
+  const probes=[];
+  for(const [road,station] of [[bend,0],[bend,bend.lengthM/2],[bend,bend.lengthM],[grade,209.7874]]){
+    const {point,up}=sampleRoadAlignment(road,station,road.laneWidthM/2);
+    const center=point.map((v,i)=>v/10+.0499*up[i]);
+    probes.push({wheel:tire('probe-'+probes.length,...center),up,point});
+  }
+  const contacts=solve();
+  assert.equal(contacts.active().length,probes.length);
+  for(const {wheel,up,point} of probes){
+    const patches=pairs(wheel).filter(c=>c.shapeType()===rapier.ShapeType.HalfSpace);
+    assert.equal(patches.length,1);
+    const [patch]=patches,{x,y,z}=patch.shape.normal,top=patch.translation();
+    assert.ok(Math.abs(patch.friction()-.9)<1e-6);
+    assert.ok(Math.hypot(x-up[0],y-up[1],z-up[2])<.008);
+    assert.ok(Math.abs(x*(top.x-point[0]/10)+y*(top.y-point[1]/10)+z*(top.z-point[2]/10))<.0002);
+  }
+  contacts.dispose();
 });
