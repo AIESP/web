@@ -26,6 +26,7 @@ import {planVisualAccessoryLayout} from './accessory-layout.js';
 import {createModelFocus} from './model-focus.js';
 import {createAssemblyPreview,normalizeAssemblyPresentation,planAssemblySceneLayout} from './assembly-preview.js';
 import {createViewerScaleRuler,viewerReferencePoint,measureViewerScale} from './viewer-scale.js';
+import {createCourseMarkers} from './v3/playground/course-markers.js';
 import {createDeviceGroundReference} from './viewer-ground-reference.js';
 import {normalizeAssemblyPoses,normalizeAssemblyRotations,scenePointerIntent,createSceneEditGestures,dragOnCameraPlane} from './scene-edit-gestures.js';
 import {createViewerRotationGizmo} from './viewer-rotation-gizmo.js';
@@ -119,6 +120,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
   const orbitGroup = new THREE.Group(), flightGroup = new THREE.Group(), group = new THREE.Group();
   const displayAssembly = new THREE.Group(), importedMeshRoot = new THREE.Group(),vehicleRoot=new THREE.Group();
   const playgroundRoot = new THREE.Group();
+  const courseMarkers=createCourseMarkers(mount,playgroundRoot,camera);
   let playground=null,playgroundOverview=false,playgroundFlight=false,playgroundNavigator=null,pendingCameraPick=null;
   let importedMeshPreview = false;
   let playgroundView=null;
@@ -439,6 +441,7 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
         onBegin:()=>{releaseInputs();renderer.domElement.focus({preventScroll:true});},
         onChange:view=>{
           playgroundView=view;
+          courseMarkers.clear();
           camera.near=5;
           camera.updateProjectionMatrix();
           draw();
@@ -447,6 +450,8 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
         maxDistanceM:playground.preset.bounds?Math.max(150,...playground.preset.bounds.maxM
           .map((value,axis)=>(value-playground.preset.bounds.minM[axis])*2)):150});
     } else playgroundOrbit?.deactivate();
+    courseMarkers.update(playgroundRoot.visible&&playgroundOverview&&!playgroundFlight&&mode==='3d'
+      ?playgroundView?.markers:null);
     updatePortLabels();
     rotationReference=viewerReferencePoint(framed);
     updateScaleRuler();
@@ -1315,6 +1320,6 @@ export function createSceneView(mount, {frontByDefault=false,onInput = () => {},
     return {calls,triangles,lines,points,...renderer.info.memory,vehicleRepresentation:vehicleSceneLod.representation,observerClarity,deviceGround:deviceGround.getState(),optics:playground?.opticsStatus??null};
   }
   return {getManualVisual,getRenderedMode,captureDeviceCanvas,captureViewport,bindCourseControls,refreshOverlayLayout:draw,setObjectEditMode,getObjectEditMode:()=>objectEditMode,setEditorStage,setModelEditor,selectObject,getSelectedObject:()=>selectedObject?structuredClone(selectedObject):null,selectProjectController,getObserverView,setObserverView,fitObserverView,zoomObserverCamera:factor=>observerEnabled()&&!playgroundRoot.visible&&observer.dolly(factor),setObserverFov:value=>observerEnabled()&&!playgroundRoot.visible&&observer.setFov(value),getObjectTransform:()=>{const root=selectedObjectRoot();return root?{selection:structuredClone(selectedObject),position:root.position.toArray(),quaternion:root.quaternion.toArray(),scale:root.scale.toArray()}:null;},stickers,getRenderStats,getPageView,setPageView,setProduct, setPlayground, setPlaygroundView, translatePlaygroundView, capturePlayground, getPlaygroundPresentation, setPlaygroundPresentation, getPlaygroundViewPose, startPlaygroundFlight, stopPlaygroundFlight, chooseCameraPoint, cancelCameraPoint, movePlaygroundCamera, zoomPlaygroundCamera, setProjectModelLayer, setImportedMeshPreview, refreshProjectModels, setAccessories, setAssemblyPresentation, setAssemblyPoses,setAssemblyRotations,getAssemblyRotations:()=>structuredClone(assemblyRotations), getAssemblyPoses:clonePoses, selectAssemblyPort, getAssemblyPreview:()=>assemblyPreview.getState(), getScaleRuler:()=>scaleRuler.getState(),getDeviceGround:()=>deviceGround.getState(),getRotationGizmo:()=>rotationGizmo?.getState()??null, setMode, resetView, resize, updateFrame, updateLeds, updateServos, updateMotors, setMotorsRunning, updateFlight, updateAccessoryOutputs, updateAccessoryPositions, clearDisplay, releaseInputs, setAppearance, getAppearance, setOrientation, getOrientation, setOrientationEnabled, setInspection, setInspectionProgress, getInspection, getFocusTargets: () => modelFocus.getTargets(), focusTarget, get previewOnly() { return previewOnly; }, get importedMeshPreview() { return importedMeshPreview; }, get mode() { return mode; }, get hasShell() { return shellMeshes.length > 0 || !!parts.shell; },
-    dispose() { rotationGizmo?.cancel({hide:true});disposed = true;modelSelectionStop?.();observerControls?.dispose();observer.dispose();selectionOutline.geometry.dispose();selectionOutline.material.dispose();rotationGizmo?.dispose(); playgroundNavigator?.dispose();playgroundOrbit?.dispose();vehicleSceneLod.dispose();pendingCameraPick?.finish(null);if(renderer)releasePlaygroundTargets(renderer);stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel);mount.removeEventListener('keydown',cancelSceneEdit);renderer?.domElement.removeEventListener('contextmenu',preventViewerContextMenu); clearGroup();assemblyPreview.dispose();scaleRuler.dispose();deviceGround.dispose(); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
+    dispose() { courseMarkers.clear();rotationGizmo?.cancel({hide:true});disposed = true;modelSelectionStop?.();observerControls?.dispose();observer.dispose();selectionOutline.geometry.dispose();selectionOutline.material.dispose();rotationGizmo?.dispose(); playgroundNavigator?.dispose();playgroundOrbit?.dispose();vehicleSceneLod.dispose();pendingCameraPick?.finish(null);if(renderer)releasePlaygroundTargets(renderer);stickers.dispose(); releaseInputs(); resizeObserver.disconnect(); window.removeEventListener('blur', releaseInputs); mount.removeEventListener('wheel', wheel);mount.removeEventListener('keydown',cancelSceneEdit);renderer?.domElement.removeEventListener('contextmenu',preventViewerContextMenu); clearGroup();assemblyPreview.dispose();scaleRuler.dispose();deviceGround.dispose(); texture.dispose(); renderer?.dispose(); mount.replaceChildren(); },
   };
 }

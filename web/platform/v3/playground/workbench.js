@@ -1,4 +1,7 @@
-import {isTrafficStop} from '../examples/stackoma-v6/road-run-ids.js';
+import {isTrafficStop,roadScenarioIds} from '../examples/stackoma-v6/road-run-ids.js';
+import {roadRoute} from '../examples/stackoma-v6/road-run.js';
+import {gateName} from '../examples/stackoma-v6/road-ui-results.js';
+import {roadOverview} from './road-overview.js';
 import {roadStopLabel} from '../examples/stackoma-v6/road-titles.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import {createPlaygroundScene} from './scene.js';
@@ -203,6 +206,13 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
         !workbench.mounts.scene.checkVisibility?.({visibilityProperty:true}))workbench.openPanel('scene');
     if(workbench.band==='mobile'||doc.body?.dataset?.workbenchOverlay==='resources')workbench.showWorkspace();
     if(sceneView.mode!=='3d')sceneView.setMode('3d');
+    if(state.config?.id==='ground'&&roadScenarioIds.includes(scenarioId)){
+      view=roadOverview(roadRoute(scenarioId),sceneView.getPlaygroundPresentation().observerFovDeg);
+      view.markers.forEach((mark,i)=>{
+        mark.number=i?String(i):tr('起点','Start');
+        mark.label=i?gateName(mark.id,scenarioId,tr):'';
+      });
+    }
     stopTracking();
     sceneView.setPlaygroundView(view);
     if(view===null)display();
@@ -553,7 +563,11 @@ export function mountPlayground({workbench,services,api,sceneView,create,button,
     emptyGuide.hidden=show;
     testView.hidden=!config?.scenarioId;
     testView.textContent=config?.scenarioId==='circle-lap'?tr('整圈视角','Lap overview'):
-      config?.scenarioId==='hairpin-turn'?tr('发卡弯全程','Full hairpin'):tr('当前测试区','Test area');
+      config?.scenarioId==='hairpin-turn'?tr('发卡弯全程','Full hairpin'):
+      roadScenarioIds.includes(config?.scenarioId)?tr('路线全景','Route overview'):tr('当前测试区','Test area');
+    testView.title=roadScenarioIds.includes(config?.scenarioId)
+      ?tr('查看起点与检查点，拖动画面收起标记','Show the start and gates. Drag to hide the markers.')
+      :testView.textContent;
     clarityLabel.hidden=config?.id!=='water';
     chase.hidden=config?.id!=='ground';
     clarity.checked=sceneView.getPlaygroundPresentation().observerClarity;

@@ -3218,8 +3218,8 @@
     },
     {
       "path": "docs/platform/playgrounds.md",
-      "sha256": "704ee9569e5d03019fd3c0dfbb0cae60b5f98b3120a3aa1c46292e269d94c57b",
-      "bytes": 31853,
+      "sha256": "a6b4d8282ab732677cb5fab59d8ec1e1f183bfd87b454cc705031b1652956489",
+      "bytes": 32336,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "919eb597536e934a9b8115eb40e56c8b0d610e5d0f213ba862898d87a39195ae"
@@ -15355,12 +15355,26 @@
       "originalSha256": "8b81fab61a84e5ddd67042989c35dfae5b3539ddf387b908e8ef5fc27829da16"
     },
     {
+      "path": "examples/stackoma-v6/tests/probe-road.mjs",
+      "sha256": "61d4074c24b904ebb27e6c22c7b1a6b68bff4b40df43fbff1e35e1c9ddaadcb0",
+      "bytes": 6067,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "examples/stackoma-v6/tests/protocol-test.c",
       "sha256": "f104db9b3dabc72ee673c4a0b299cfc7b1d4df2a67c81e913ffe6530e857e856",
       "bytes": 8741,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "9970391ab2e62561255266f553af84dfa6e10dd45195c42d44fcf99f508158b1"
+    },
+    {
+      "path": "examples/stackoma-v6/tests/wasm-fixture.mjs",
+      "sha256": "3451064fa4a1c6678da4359ab7f506905fc08e5c00a60f2354ab99a10e52ce77",
+      "bytes": 3323,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "examples/ttgo-tdisplay/README.md",
@@ -24491,6 +24505,34 @@
       "originalSha256": "b69afd48e79b2a509f1aa9f3c70daba1b309dfd5d382eebc976a908f611f662b"
     },
     {
+      "path": "tools/fixtures/v3-road-agent-browser-check.js",
+      "sha256": "640f21e70ef02e6e668c0c4ef663c247c6031c26508c2da54e1d8124863b431b",
+      "bytes": 11255,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/fixtures/v3-road-overview-browser-check.js",
+      "sha256": "4322833d5fa767d5b1a853e7c5383c387627af127f04572ba5f72e016608ce7b",
+      "bytes": 3686,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/fixtures/v3-road-results-browser-check.js",
+      "sha256": "bbe2f3970bfa1327492d61d975ff8324f4bc3355c342b44fb994cab63816df3c",
+      "bytes": 9566,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/fixtures/v3-road-results-controls-browser-check.js",
+      "sha256": "b01303c4673e1dfe9d47f2ce4e8ae9f7c61227b8fe4aebcc7464a0710f526337",
+      "bytes": 5617,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/fixtures/v3-round-case-agent-browser-check.js",
       "sha256": "4212b635803fdffde25cd198f89c456039234370b66e031b418c1bf243f17aa4",
       "bytes": 5456,
@@ -24542,6 +24584,13 @@
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "3ad75a1ff40d2d82daf6a33434275ea4baa0f74aeb629d63ccf07a0f1a7abfec"
+    },
+    {
+      "path": "tools/fixtures/v3-shared-viewport-browser-check.js",
+      "sha256": "307ddee1e282b23dd52ff4cc3a35bc4d96f45a92e50c2456a60c41954e94c1c3",
+      "bytes": 8786,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "tools/fixtures/v3-signal-history-browser-check.js",
@@ -30975,6 +31024,13 @@
       "mode": 420
     },
     {
+      "path": "tools/platform-linked-clock-test.mjs",
+      "sha256": "35fb15eab9ac2ce2f33e1cb174b25f2898ebd70bbca252425623b8c75cb14037",
+      "bytes": 5774,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/platform-local-firmware-test.mjs",
       "sha256": "91917cc97a45729b25896cce87fae50c8e703ac96d9ffa3a83e9ec74aeba1660",
       "bytes": 10802,
@@ -31592,9 +31648,108 @@
       "mode": 420
     },
     {
+      "path": "tools/platform-road-agent-test.mjs",
+      "sha256": "b209e88c325742be33bce6df44063f7040f1fe3355dd9aff05d70ec62bfdc167",
+      "bytes": 23342,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-road-brake-test.mjs",
+      "sha256": "1e191d0b38b5506f9334806e198fa7ab828fe959d6db7a3eecb8fdbf8e6277c8",
+      "bytes": 10052,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-road-corners-test.mjs",
+      "sha256": "c124af9da557654d27e724f52de838f4f411cfb81d09137a4052666a0710b7c4",
+      "bytes": 6946,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-road-drive.mjs",
+      "sha256": "4d6dbdedc6ec3b051cfad64def1ba0d7beff73a6d67d759302dee62a2104f0e5",
+      "bytes": 9004,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "tools/platform-road-geometry-test.mjs",
       "sha256": "1e13440a6c4590d3f419a712202e420884f8c16f2ec6aba97c12d06da8e3628b",
       "bytes": 8804,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-road-mountain-contact-test.mjs",
+      "sha256": "9065dbc8fd5e1f8935743783b65e20e568f83bb09d8ddf83628fde76c76a6b44",
+      "bytes": 6149,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-road-mountain-test.mjs",
+      "sha256": "2ce9f0674e8bf1ca497677cfbe285b5c2993908f223853ad09484ebff7a4afbd",
+      "bytes": 8595,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-road-overview-test.mjs",
+      "sha256": "01a6213b9cfccf0361d34d0a6c35a901e018fd585a8006321d06266fb7d8e4ad",
+      "bytes": 3352,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "e8c2b71ec39ea4936411dea6d8756ec122b5aa4aefe67c3540e0e0dcfb10c96d"
+    },
+    {
+      "path": "tools/platform-road-pedestrian-test.mjs",
+      "sha256": "ac9715d21a0b1e53306609d533914bce20691962c0e1a6bb4febe91b07c30d42",
+      "bytes": 7845,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-road-results-test.mjs",
+      "sha256": "352b2a41ee9080b5d6165393d58a1be88dc8cd4931053e816e06891243eafb3d",
+      "bytes": 17648,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-road-run-browser-check.mjs",
+      "sha256": "169d64fbeab4586a7f7dd1d4bed782ae05b3ce984af07337f202d1f9e021870f",
+      "bytes": 11147,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-road-run-guard-test.mjs",
+      "sha256": "fb252ba95811ecc04a31c5938d02a333381e2ef6d456bd83911bec0d8ba9af54",
+      "bytes": 9282,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-road-run-test.mjs",
+      "sha256": "416fba8714a6f149fe55755f4d7557baba3a935961fa5b118b00cb4c8fa210a4",
+      "bytes": 11895,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-road-straight-test.mjs",
+      "sha256": "ccf054ead30bcd1a4b1e7a2589b8b52c358d6d1674c8a516d960e66bb9b6e2bb",
+      "bytes": 7008,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "tools/platform-road-tunnel-test.mjs",
+      "sha256": "220986e976a8e2945332d793f990d9b6db689c0cdf6610bd19b4ee1e058a8487",
+      "bytes": 5137,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -43078,6 +43233,13 @@
       "mode": 420
     },
     {
+      "path": "web/platform/linked-clock.js",
+      "sha256": "0231638cfcc0f228366b662dfd83d563bb1bb96234b505e12518c263d9bef6d9",
+      "bytes": 1994,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "web/platform/local-firmware.js",
       "sha256": "7c10ceb69d4a271ca0018f7dbafe9a471128842e18cb295ab1e1e3a3a46f7ea4",
       "bytes": 11903,
@@ -43486,8 +43648,8 @@
     },
     {
       "path": "web/platform/scene-view.js",
-      "sha256": "fed2e3c1e7d4ae6f9a9c31210763cd78e025b77d8fbd59f09d826c25551811ab",
-      "bytes": 105866,
+      "sha256": "cdda6a25e28d0f3b34819db1270e825b8cc1241dcf84242db73a8161d17ac9a9",
+      "bytes": 106202,
       "mode": 420,
       "originalSha256": "c054ca8e57ef06fbb64480f5bdf59fd19919361f21d74244fbb8345bc025e2ac"
     },
@@ -43856,6 +44018,13 @@
       "addedAfterImport": true
     },
     {
+      "path": "web/platform/v3/agent/road-intent.js",
+      "sha256": "8a9d11f8ae2824e1f6082990a6e847cc78dfa750b2169fa6a237692b5b30dde7",
+      "bytes": 19167,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "web/platform/v3/agent/session.js",
       "sha256": "5a778c76eb7b3b743333465839d61d8dfca2c0ce70512531d09fa02b780aad98",
       "bytes": 32025,
@@ -44157,6 +44326,48 @@
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "8b539a08be9e47c999be0f0d5769caa140ea7f6ed5d2c37f779be75f18213200"
+    },
+    {
+      "path": "web/platform/v3/examples/stackoma-v6/road-run-ids.js",
+      "sha256": "e4e1833152b6a54d8cdedcf7634b38b69aa5be8ff07d29211f3fa348817bb094",
+      "bytes": 439,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/examples/stackoma-v6/road-run.js",
+      "sha256": "dc3d28cbb7a60cf4072291a6dd9fd52f951af2763a6280d83644ca7da399b749",
+      "bytes": 3404,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/examples/stackoma-v6/road-titles.js",
+      "sha256": "5c5410152f98f986dbbf7ceca6361eafef43e0a935ebbd3d135fca14b34231ce",
+      "bytes": 2540,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/examples/stackoma-v6/road-ui-results.js",
+      "sha256": "befb90aa178ddcfee60a739e02ad698a17a522142a16734950056870a9c8c9ec",
+      "bytes": 18896,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/examples/stackoma-v6/road-ui.css",
+      "sha256": "de97c3847f88bca3a12e70147215bace2be55cbcb78b8257e1b9e3378e495fca",
+      "bytes": 6721,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/examples/stackoma-v6/road-ui.js",
+      "sha256": "084538a8353488161bc4f4801d074be070163b8a18fae83682b3bc1f7abf8b1f",
+      "bytes": 19435,
+      "mode": 420,
+      "addedAfterImport": true
     },
     {
       "path": "web/platform/v3/examples/stackoma-v6/stackoma-v6.aiesp.zip",
@@ -45085,6 +45296,14 @@
       "originalSha256": "cdac4735568f9c33b24b13807b84d08c455bc9f56b968850ed4d8bd1c2575cdd"
     },
     {
+      "path": "web/platform/v3/playground/course-markers.js",
+      "sha256": "36ae423a022f38ed2d9a5f5f81811d3940877f9a00f836f815deb06159e0fb30",
+      "bytes": 3448,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "a7b80beb689c9062404f1eb1bdfbe2652d5928f13e0e94a6edbac487978a4d9e"
+    },
+    {
       "path": "web/platform/v3/playground/course-picker.js",
       "sha256": "696378ad71bafebefc106689e1b1ee3bb5dbca8f1c8812c6a812a2c1baa615c0",
       "bytes": 4111,
@@ -45329,6 +45548,20 @@
       "originalSha256": "0dcf8e0e0dd59e241e8ff671f6e11e57bfcba18b11a16dc59057165697c9d07e"
     },
     {
+      "path": "web/platform/v3/playground/road-brake-meter.js",
+      "sha256": "e5b3ea3702fda440bbda982cb961a183a16f4be427a97163331a1b46a385d148",
+      "bytes": 3418,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/road-brake.js",
+      "sha256": "5b0260207923fc9140e1dc1cfd7cf39b4722b086f7ff1102dbcb6d5caa8318ae",
+      "bytes": 4154,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "web/platform/v3/playground/road-contact.js",
       "sha256": "0b11f3459ceb1a4416e120827b21a08c172aef29d3f46dc13bccbeb4bc7cf73e",
       "bytes": 8052,
@@ -45337,9 +45570,72 @@
       "originalSha256": "9794d45878dd0b08cef1e3d18e068541c7bc400b7bfc044746576b75c9c39717"
     },
     {
+      "path": "web/platform/v3/playground/road-corners.js",
+      "sha256": "f0aea2ad1867cc774240365683b1bca989ccab63e68e927550c9b15d165db5b7",
+      "bytes": 7562,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/road-envelope.js",
+      "sha256": "659c6a893594dbf59f1b88b652cee0b57042ab6576eb95988d960b65d5bc6d4d",
+      "bytes": 2684,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
       "path": "web/platform/v3/playground/road-geometry.js",
       "sha256": "5f93d392cf622a51fdc5c278c0b925d06b0bf5575feaa9ef1b4d208a90a8a85c",
       "bytes": 7019,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/road-mountain.js",
+      "sha256": "b708688ce06989aea129c905658728d53ba8849d2a03504857b3cc125e24b034",
+      "bytes": 6941,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/road-overview.js",
+      "sha256": "4579e7fe33a791ba295554609acef86b470225aad172162db3757ef511f50399",
+      "bytes": 1935,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/road-pedestrian-meter.js",
+      "sha256": "fd9fbd6011d6ccef99aebe0b8d37d80f899bcf204d29727cc7c08c1223b486cd",
+      "bytes": 4811,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/road-pedestrian.js",
+      "sha256": "8b6824a3a16a319d245bbb229c3986a77251f1b47d79e1ee2af9282864f6bd4d",
+      "bytes": 5248,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/road-route.js",
+      "sha256": "98b158a365247fe7e5772c70d183479ecd46d013f6def0e8bdf411bf56ad70b1",
+      "bytes": 9139,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/road-straight.js",
+      "sha256": "8d38eed023db71ea69024cd5f49b5d5bf545fe47206b75473407af72ec87125b",
+      "bytes": 8616,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/playground/road-tunnel.js",
+      "sha256": "1a43a2be5bc5a50180c2c3ceaf847156e216d875e5b9285583d9540506a3eb91",
+      "bytes": 7675,
       "mode": 420,
       "addedAfterImport": true
     },
@@ -45497,8 +45793,8 @@
     },
     {
       "path": "web/platform/v3/playground/workbench.js",
-      "sha256": "da043b964f7b8e2db79649dad026c0e006f2a4949fc5c22c6bb35e424abc30b4",
-      "bytes": 54150,
+      "sha256": "8dcc8c6711f5d0c3d9c789110743f9b836e8df1d451f6c94e7063b5c4e12cee5",
+      "bytes": 54989,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "a8b8811567d73afb23b47ec1ff6fdbf10166e196418c366ddc75af7ea07f3545"
@@ -45581,8 +45877,8 @@
     },
     {
       "path": "web/platform/v3/project-tools.js",
-      "sha256": "da30cc0a42b1dd4ce9533ca629aa8c7c84f1aa1af693288e38444a79ec3adbc4",
-      "bytes": 78731,
+      "sha256": "726ef9dd95a9e05a18471b06229d5b68d5a17a2d5d1da51cbb80d3ef5749b729",
+      "bytes": 78747,
       "mode": 420,
       "addedAfterImport": true,
       "originalSha256": "5374f53e0a1a8268604ad9fec9cc2f2b1e86794704a3c7dd3593875442365bd7"
@@ -45888,6 +46184,21 @@
       "path": "web/platform/v3/vendor/dockview-core.json",
       "sha256": "761ed4baff82f49c79effd873d730acaf07c3dd29b87a122970f6b1f05df57aa",
       "bytes": 580,
+      "mode": 420,
+      "addedAfterImport": true
+    },
+    {
+      "path": "web/platform/v3/viewport.css",
+      "sha256": "1f46d164787051989125c9db1d863d8ba820934212c94e39bb29b5035558d87b",
+      "bytes": 13958,
+      "mode": 420,
+      "addedAfterImport": true,
+      "originalSha256": "f0ae56d3a1f2a0454392b8de0159e904179da0423ea4c75be7ca8a0c63aa8a52"
+    },
+    {
+      "path": "web/platform/v3/viewport.js",
+      "sha256": "1c52135efc2c8cc7fdc46746b9fb057213823d1e63d358971d6a183d60287ae3",
+      "bytes": 5181,
       "mode": 420,
       "addedAfterImport": true
     },

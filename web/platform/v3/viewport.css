@@ -264,3 +264,68 @@
   .v3-device-panel .v3-viewport-header .view-controls .inspection-control {min-width:64px;max-width:79px;flex-wrap:nowrap}
   .v3-device-panel .v3-viewport-header #inspect-model {width:33px}
 }
+
+/* Course landmarks belong to the observer HUD, never to camera captures. */
+.v3-course-markers {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  user-select:none;
+}
+.v3-course-marker {
+  position:absolute;
+  transform:translate(-50%,calc(-100% - 14px));
+  max-width:126px;
+  min-width:24px;
+  padding:3px 6px;
+  border:1px solid #b2e3f6;
+  border-radius:4px;
+  background:#10354df2;
+  color:#fff;
+  box-shadow:0 1px 4px #081b244d;
+  white-space:nowrap;
+  text-align:center;
+  font-size:12px;
+  font-weight:700;
+  line-height:16px;
+}
+.v3-course-marker[data-gate="start"] { background:#0c5344f2;border-color:#99f4c6 }
+.v3-course-marker span:not([hidden]) {
+  display:inline-block;
+  max-width:94px;
+  margin-left:5px;
+  overflow:hidden;
+  vertical-align:top;
+  text-overflow:ellipsis;
+  font-size:11px;
+  font-weight:500;
+}
+.v3-course-marker::before,.v3-course-marker::after {
+  position:absolute;
+  content:"";
+  left:50%;
+  transform:translateX(-50%);
+  background:#fff;
+  box-shadow:0 1px 3px #05131988;
+}
+.v3-course-marker::before { bottom:-14px;width:2px;height:13px; }
+.v3-course-marker::after { bottom:-19px;width:8px;height:8px;border:2px solid #10354d;border-radius:50%; }
+.v3-course-marker[data-gate="start"]::after { border-color:#0c5344; }
+.v3-course-marker[data-side="below"] { transform:translate(-50%,14px) }
+.v3-course-marker[data-side="below"]::before { top:-14px;bottom:auto }
+.v3-course-marker[data-side="below"]::after { top:-19px;bottom:auto }
+.v3-course-marker[data-side="left"] { transform:translate(calc(-100% - 14px),-50%) }
+.v3-course-marker[data-side="right"] { transform:translate(14px,-50%) }
+.v3-course-marker:is([data-side="left"],[data-side="right"])::before,
+.v3-course-marker:is([data-side="left"],[data-side="right"])::after {
+  top:50%;
+  bottom:auto;
+  transform:translateY(-50%);
+}
+.v3-course-marker:is([data-side="left"],[data-side="right"])::before { width:13px;height:2px }
+.v3-course-marker[data-side="left"]::before { left:100% }
+.v3-course-marker[data-side="left"]::after { left:calc(100% + 11px) }
+.v3-course-marker[data-side="right"]::before { left:-13px }
+.v3-course-marker[data-side="right"]::after { left:-19px }
+.v3-workspace.viewer-chrome-hidden .v3-course-markers { display:none }
