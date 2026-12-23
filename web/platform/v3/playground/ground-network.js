@@ -629,6 +629,7 @@ export function createGroundNetwork() {
   const scenarioSpawns={
     hairpin:laneSpawn(mountainClimb,mountainClimb.lengthM-8),
     'grade-control':laneSpawn(surfaceLoop,203),
+    'bridge-deck':laneSpawn(bridge,12),
   };
   return {objects,roads,zones,connections,railways,bridges,restrictions,landscapes,scenarioSpawns,
     testFixtures:{[bend.zoneId]:{routeId:bend.id,roadId:'dynamics-access',pathM:hairpinPath(),corridorWidthM:bend.laneWidthM,source:'hairpin-practice-course'},

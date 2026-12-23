@@ -1,5 +1,6 @@
 import {roadScales} from '../examples/stackoma-v6/road-run-ids.js';
 import {playgroundPreset} from './presets.js';
+import {footprint,footprintCorners,sweepFootprint} from './road-envelope.js';
 import {sampleRoadAlignment} from './road-geometry.js';
 
 const deg=180/Math.PI,maxOffsetM=.45,turnToleranceDeg=12;
@@ -73,39 +74,11 @@ function laneChange(network,spawn){
   return {pathM,gates,centre,lo:-half,hi:half,cones,shiftM:fixture.lateralOffsetM};
 }
 
-// Plant dimensions in device metres, projected at course scale. Use the
-// full visible tyre, including steering and camber. The 12 mm crown used
-// for rolling contacts alone would understate the width at the cones.
-const vector=(p,n)=>Array.isArray(p)&&p.length===n&&p.every(Number.isFinite);
-function footprint(pos,yaw,wheels,scale){
-  if(!Array.isArray(wheels)||wheels.length!==4)return null;
-  const tyreRadius=.05461*scale,tyreHalfWidth=.05334*scale/2;
-  const c=Math.cos(yaw),s=Math.sin(yaw);
-  const boxes=[
-    {pos,yaw,halfWidth:.099*scale,front:.081*scale,rear:.173*scale},
-    {pos,yaw,halfWidth:.05*scale,front:.204*scale,rear:0},
-  ];
-  for(const [id,right,front] of [['wheel-rf',1,1],['wheel-lf',-1,1],['wheel-lr',-1,-1],['wheel-rr',1,-1]]){
-    const wheel=wheels.find(w=>w?.id===id);
-    if(!vector(wheel?.positionM,3)||!vector(wheel.rotation,4)||Math.abs(Math.hypot(...wheel.rotation)-1)>.01)return null;
-    // A stale or unscaled set of wheel poses cannot establish clearances.
-    // Allow suspension travel about the hub locations in the V6 plant.
-    const dx=(wheel.positionM[0]-pos[0])/scale,dz=(wheel.positionM[2]-pos[2])/scale;
-    if(Math.hypot(c*dx-s*dz-right*.101477,-s*dx-c*dz-front*.101477)>.05)return null;
-    // The local X axle is independent of wheel spin.
-    const [x,y,z,w]=wheel.rotation;
-    const ax=1-2*(y*y+z*z),ay=2*(x*y+z*w),az=2*(x*z-y*w);
-    const halfWidth=tyreHalfWidth*Math.hypot(ax,az)+tyreRadius*Math.abs(ay);
-    boxes.push({pos:wheel.positionM.slice(),yaw:Math.atan2(-az,ax),halfWidth,front:tyreRadius,rear:tyreRadius});
-  }
-  return boxes;
-}
-
-function clearance(course,{pos,yaw,halfWidth,front,rear}){
+function clearance(course,box){
+  const {pos,yaw,halfWidth,front,rear}=box;
   const c=Math.cos(yaw),s=Math.sin(yaw);
   let lane=Infinity,cone=Infinity;
-  for(const side of [-halfWidth,halfWidth])for(const along of [-rear,front]){
-    const p=[pos[0]+c*side-s*along,0,pos[2]-s*side-c*along];
+  for(const p of footprintCorners(box)){
     const {offsetM}=nearest(course.centre,p);
     lane=Math.min(lane,offsetM-course.lo,course.hi-offsetM);
   }
@@ -142,29 +115,18 @@ function createJudge(course,scale){
       metrics.maxShiftM=Math.max(metrics.maxShiftM,shift);
       if(stationM>=gates.at(-1).stationM)metrics.returnErrorM=Math.abs(shift);
     }
-    // Sweep every footprint between observations, including braking.
-    // Interpolated poses can reject contact but can never satisfy a gate.
     if(prior&&timeS>prior.timeS){
       const delta=wrap(yaw-prior.yaw);
       metrics.maxYawRateDegS=Math.max(metrics.maxYawRateDegS,Math.abs(delta)*deg/(timeS-prior.timeS));
     }
-    for(const [index,box] of boxes.entries()){
-      const last=prior?.boxes[index]??box;
-      const turn=wrap(box.yaw-last.yaw);
-      const travel=distance(box.pos,last.pos)+Math.abs(turn)*Math.hypot(box.halfWidth,box.front);
-      if(travel>12){failure='discontinuous';return result();}
-      const steps=Math.max(1,Math.ceil(travel/.05));
-      for(let i=1;i<=steps;i++){
-        const t=i/steps;
-        const pose=i===steps?box:{...box,pos:last.pos.map((v,j)=>v+(box.pos[j]-v)*t),
-          yaw:last.yaw+turn*t,halfWidth:Math.max(last.halfWidth,box.halfWidth)};
-        const {lane,cone}=clearance(course,pose);
-        metrics.minLaneClearanceM=Math.min(metrics.minLaneClearanceM,lane);
-        if(!turns)metrics.minConeClearanceM=Math.min(metrics.minConeClearanceM,cone);
-        if(cone<=0)failure='cone-contact';
-        if(lane<=0)failure??='lane-departure';
-      }
-    }
+    const interrupted=sweepFootprint(prior?.boxes,boxes,pose=>{
+      const {lane,cone}=clearance(course,pose);
+      metrics.minLaneClearanceM=Math.min(metrics.minLaneClearanceM,lane);
+      if(!turns)metrics.minConeClearanceM=Math.min(metrics.minConeClearanceM,cone);
+      if(cone<=0)failure='cone-contact';
+      if(lane<=0)failure??='lane-departure';
+    });
+    if(interrupted){failure=interrupted;return result();}
     if(!failure&&next<gates.length&&stationM>=gates[next].stationM){
       if(turns){
         if(Math.abs(wrap(yaw-turns[next].yaw))*deg>turnToleranceDeg)failure='missed-turn';
