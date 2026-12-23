@@ -152,10 +152,10 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
       send('STOP',signal),
     ]);
   }));
-  const demo = button(tr('短程演示','Short driving demo'),()=>begin('DEMO'),'v3-button v3-quiet');
+  const demo = button(tr('短程演示','Short demo'),()=>begin('DEMO'),'v3-button v3-quiet');
   const actions = create('div',null,'v3-drive-actions');
   actions.append(forward,stop,demo);
-  if (workbench.mounts.network) actions.append(button(tr('固件网页','Firmware web page'),()=>{
+  if (workbench.mounts.network) actions.append(button(tr('固件网页','Firmware UI'),()=>{
     workbench.openPanel('network',{split:workbench.band==='desktop'});
   },'v3-button v3-quiet'));
   bar.setAttribute('aria-label',tr('驾驶控制','Driving controls'));
@@ -177,6 +177,7 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
     lap.reset();
     bar.hidden = radio.hidden = !valid;
     lapUI?.refresh(value);
+    workbench.playground?.setTestPicker?.(valid&&lapUI?lapUI.focusTest:null);
     const next = valid ? value.projectId : null;
     if (next === visibleProject) return;
     cancel();
@@ -202,7 +203,7 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
         if(!driving)origin=latest;
         driving = true;failure=null;
         report(tr('底盘已接收行驶指令','Drive command accepted'));
-      } else if (line.includes('STACKOMA HEAD STOP confirmed by wheel feedback')) {
+      } else if (/STACKOMA HEAD (?:STOP|PARK) confirmed by wheel feedback/.test(line)) {
         if(driving)printMotion(true);
         driving = false;
         failure=null;
@@ -238,5 +239,5 @@ export function mountStackomaDrives({workbench,project,runtimes,api,execute,subs
   });
   const offProject = project.subscribe(refresh);
   refresh();
-  return ()=>{if(lapActive)workbench.setGuidedLapStage?.(null);lap.dispose();lapUI?.dispose();cancel();offSerial();offMotion();offProject();bar.remove();radio.remove();};
+  return ()=>{workbench.playground?.setTestPicker?.(null);if(lapActive)workbench.setGuidedLapStage?.(null);lap.dispose();lapUI?.dispose();cancel();offSerial();offMotion();offProject();bar.remove();radio.remove();};
 }

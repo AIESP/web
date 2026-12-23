@@ -1,4 +1,4 @@
-import {GROUND_SCENARIO_GROUPS,GROUND_SCENARIOS,resolveGroundScenario} from './ground-scenarios.js';
+import {GROUND_SCENARIO_GROUPS,GROUND_SCENARIOS,groundSearchTerms,resolveGroundScenario} from './ground-scenarios.js';
 
 const requirements={
   controller:['配置载具控制程序','Configure the vehicle controller'],
@@ -37,7 +37,7 @@ function courseIndex(preset){
   const zones=new Map(preset.zones?.map(zone=>[zone.id,zone.name]));
   const groups=new Map(courseScenarioGroups(preset).map(group=>[group.id,group.name]));
   const entries=courseScenarios(preset).map(item=>{
-    const name=searchKey([item.id,...item.name].join(' '));
+    const name=searchKey([item.id,...item.name,...groundSearchTerms(item)].join(' '));
     const details=searchKey([item.zoneId,...(zones.get(item.zoneId)??[]),...(groups.get(item.category)??[]),
       ...item.goal,...(item.trigger??[]),...(item.metrics??[])].join(' '));
     return {item,name,details};

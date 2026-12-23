@@ -1,15 +1,6 @@
 import {roadScenarioIds} from './road-run-ids.js';
 
-const titles={
-  'road-series':['道路联测','Road tests'],
-  'hairpin':['山地发卡弯','Mountain hairpin'],
-  's-bend':['连续 S 弯','S-bends'],
-  'double-lane-change':['麋鹿双移线','Double lane change'],
-  'grade-control':['坡道起步','Hill start'],
-  'lead-braking':['前车急刹','Lead vehicle braking'],
-  'circle-lap':['定圆','Circle'],
-  'hairpin-turn':['平地发卡弯','Flat hairpin'],
-};
+import {roadTitles as titles} from './road-titles.js';
 const courseId=s=>s?.scenarioId??s?.plannedOnStart?.scenarioId;
 export const isRoadTest=s=>courseId(s)==='road-series'||roadScenarioIds.includes(courseId(s));
 export const lapTitle=(s,tr)=>tr(...(Object.hasOwn(titles,courseId(s))?titles[courseId(s)]:['路线测试','Driving test']));

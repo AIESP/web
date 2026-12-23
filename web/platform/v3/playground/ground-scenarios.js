@@ -1,3 +1,5 @@
+import {roadScales} from '../examples/stackoma-v6/road-run-ids.js';
+import {roadTitles} from '../examples/stackoma-v6/road-titles.js';
 import {hairpinCourse} from './hairpin-course.js';
 import {circleCourse} from './circle-course.js';
 
@@ -13,8 +15,14 @@ const labels = {
   'vehicle-profile':['配置载具外廓、当前总质量与限制值读取','Configure vehicle dimensions, loaded mass and restriction readings'],
 };
 
+// A guided route uses a specific start and a specific vehicle. Previewing a
+// catalogue task or running a user's regular firmware does not run that test.
 const task = (id,name,zoneId,goal,trigger,metrics,requirements=['controller'],options={}) => ({
   id,name,zoneId,goal,trigger,metrics,requirements,...options,
+  ...(Object.hasOwn(roadScales,id)?{guidedRun:{
+    series:'road-series',tool:'playground_lap_run',args:{scenarioId:id},availabilityTool:'playground_lap_status',
+    guidance:'simulator-pose-to-firmware',vehicleScale:roadScales[id],
+  }}:{}),
 });
 
 export const GROUND_SCENARIO_GROUPS = [
@@ -33,11 +41,11 @@ export const GROUND_SCENARIO_GROUPS = [
         ['入弯前减速并在车道内通过急弯。','Slow before the tight bend and remain in the lane.'],
         ['到达急弯预告标志。','Reach the tight-bend warning sign.'],
         ['入弯速度、最小边界距离、轨迹偏差','Entry speed, boundary clearance and tracking error']),
-      task('s-bend',['S 弯通行','S-bend'],'s-bends',
+      task('s-bend',roadTitles['s-bend'],'s-bends',
         ['连续反向转弯时保持平稳转向。','Maintain smooth steering through opposing bends.'],
         ['进入 S 弯起点。','Enter the S-bend.'],
         ['越线次数、转向变化率、完成时间','Lane departures, steering rate and completion time']),
-      task('hairpin',['发夹弯通行','Hairpin turn'],'hairpin',
+      task('hairpin',roadTitles.hairpin,'hairpin',
         ['沿真实反向回转的山路发夹弯控制车速、转向与出口方向。','Control speed, steering and exit heading through a mountain-road hairpin.'],
         ['接近山路发夹弯的弯道预告与回转入口。','Approach the mountain hairpin warning and turn entry.'],
         ['转弯半径、速度、车道边界距离','Turning radius, speed and lane clearance']),
@@ -496,7 +504,7 @@ export const GROUND_SCENARIO_GROUPS = [
         ['controller'],{guidedRun:{tool:'playground_lap_run',args:{scenarioId:circleCourse.id},availabilityTool:'playground_lap_status',
           guidance:'simulator-pose-to-firmware',vehicleScale:circleCourse.scale,radiusM:circleCourse.radiusM,
           maxErrorM:circleCourse.maxOffsetM,finishToleranceM:circleCourse.finishToleranceM}}),
-      task(hairpinCourse.id,['发卡弯测试','Hairpin drive'],hairpinCourse.zoneId,
+      task(hairpinCourse.id,roadTitles[hairpinCourse.id],hairpinCourse.zoneId,
         ['沿直道入弯，向右回转 180°，驶出发夹弯后回正，在终点停稳。','Approach on the straight, turn right through 180°, straighten up and stop at the finish.'],
         ['从平地试验区的起点线发车。','Start on the flat handling pad.'],
         ['入口、弯心、出口、最大横向偏差、停车位置','Entry, apex, exit, peak cross-track error and stop position'],
@@ -570,6 +578,19 @@ export function resolveGroundScenario(id,network) {
   });
 }
 
+const relatedTerms={
+  hairpin:['发夹弯通行','山地发夹弯','Hairpin turn'],
+  'hairpin-turn':['平地发夹弯','Hairpin drive'],
+  's-bend':['S 弯通行','连续S弯'],
+  'double-lane-change':['麋鹿测试','麋鹿避险','moose test'],
+  'lead-braking':['紧急制动','emergency braking'],
+};
+export function groundSearchTerms(item){
+  if(!item.guidedRun)return [];
+  return [...(roadTitles[item.id]??[]),...(relatedTerms[item.id]??[]),
+    ...(item.guidedRun.series?['道路联测','road tests']:['平地练习','flat practice'])];
+}
+
 export function listGroundScenarios({network,category,query='',offset=0,limit=12}={}) {
   if (category!==undefined && !GROUND_SCENARIO_GROUPS.some(group => group.id===category)) {
     throw scenarioError('Choose a listed ground scenario category.');
@@ -581,7 +602,7 @@ export function listGroundScenarios({network,category,query='',offset=0,limit=12
   const needle=query.trim().toLocaleLowerCase();
   const matching=GROUND_SCENARIOS.filter(item =>
     (!category || item.category===category) &&
-    (!needle || [item.id,...item.name,...item.goal].join(' ').toLocaleLowerCase().includes(needle)));
+    (!needle || [item.id,...item.name,...groundSearchTerms(item),...item.goal].join(' ').toLocaleLowerCase().includes(needle)));
   return {
     total:matching.length,offset,limit,
     scenarios:matching.slice(offset,offset+limit).map(item => resolveGroundScenario(item.id,network)),

@@ -1,3 +1,4 @@
+import {roadTitles} from '../examples/stackoma-v6/road-titles.js';
 import {courseScenarioGroups,courseScenarios,resolveCourseScenario} from './scenario-catalog.js';
 import {PLAYGROUND_FIELDS,plannedPlayground} from './presets.js';
 import {openCourseBrowser} from './course-browser.js';
@@ -17,7 +18,7 @@ export function plannedCourseChanges(current,scenarioId,tr){
   return result;
 }
 
-export function mountGroundCourse({container,create,button,tr,onView,onSelect,onReset,onTrials,onChange,onError=()=>{},network}) {
+export function mountGroundCourse({container,create,button,tr,onView,onSelect,onReset,onTrials,onChange,onPickTest,onError=()=>{},network}) {
   const doc=container.ownerDocument;
   for(const file of ['course-ui.css','course-browser.css']){
     const stylesheet=new URL(file,import.meta.url).href;
@@ -37,6 +38,14 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
   explanation.append(create('summary',tr('条件与观察指标','Setup and measurements')));
   const zoneValue=create('dd'),triggerValue=create('dd'),metricsValue=create('dd');
   const preparation=create('p',null,'v3-muted v3-ground-course-preparation');
+  const guidedTest=button('',()=>{
+    if(guidedTest.hidden||guidedTest.disabled)return;
+    if(!onPickTest?.(selected.id))status.textContent=tr(
+      '请先查看当前路测结果或结束驾驶，再选择单项。旧固件可用新版示例新建项目。',
+      'Review the current report or end the drive first. For older firmware, start a new example.');
+  },'v3-button v3-pick-guided');
+  guidedTest.title=tr('在驾驶栏选中此项，点「跑单项」才会发车。','Select this test in the driving bar. Use Run test to drive.');
+  let showPicker=false;
   const status=create('output',null,'v3-muted v3-ground-course-status');
   const difference=create('div',null,'v3-course-difference');
   const changes=create('details'),keepLabel=create('label'),keep=create('input');
@@ -61,7 +70,7 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
   details.append(create('dt',tr('测试区域','Test area')),zoneValue,
     create('dt',tr('触发条件','Trigger')),triggerValue,
     create('dt',tr('观察指标','Measurements')),metricsValue);
-  actions.append(activate,locate,trials);
+  actions.append(activate,locate,trials,guidedTest);
   explanation.append(details,preparation);
   status.setAttribute('role','status');
   root.append(browse,label(tr('项目类别','Test category'),category),label(tr('测试项目','Vehicle test'),scenario),
@@ -105,12 +114,19 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
       .map(value=>tr(...value.name)).join(tr('、',', '));
     preparation.textContent+=' · '+tr('启动会运行当前固件。测试按你填写的范围判定。回到起点会重置位置、速度及道路交通，保留固件、时间、电量和环境。',
       'Start runs your firmware. Only the limits you set are graded. Return resets pose, speed and road traffic, keeping firmware, time, battery and conditions.');
+    if(selected.guidedRun?.series){
+      const scale=selected.guidedRun.vehicleScale;
+      preparation.textContent+=' '+tr(
+        'Stackoma 道路联测按 '+scale+' 倍车身运行这段路，仿真器根据底盘位置引导双主控，逐项核验行驶和停车。',
+        'Stackoma road tests use '+scale+'× scale here. The simulator guides both controllers from chassis pose and checks the drive and stop.');
+    }
+    if(selected.guidedRun)guidedTest.textContent=tr('选作单项 · ','Select test · ')+tr(...roadTitles[selected.id]);
     if(selected.id==='circle-lap')preparation.textContent=tr(
-      '选择「跑一圈」可用 Stackoma V6 双主控固件测试。车辆放大 10 倍，半径 5.5 m。依次通过三个检查点，径向偏差不超过 1.15 m，70 秒内过线，在起点 0.8 m 内停稳。',
-      'Run one lap uses the Stackoma V6 firmware at 10× scale on a 5.5 m radius. Pass all three checkpoints, stay within 1.15 m of the centreline, cross in 70 s and stop within 0.8 m of the start.');
+      '选「定圆」，点「跑单项」可用 Stackoma V6 双主控固件测试。车辆放大 10 倍，半径 5.5 m。依次通过三个检查点，径向偏差不超过 1.15 m，70 秒内过线，在起点 0.8 m 内停稳。',
+      'Choose Circle and Run test. This uses the Stackoma V6 firmware at 10× scale on a 5.5 m radius. Pass all three checkpoints, stay within 1.15 m of the centreline, cross in 70 s and stop within 0.8 m of the start.');
     if(selected.id==='hairpin-turn')preparation.textContent=tr(
-      '用 Stackoma V6 选择「跑发卡弯」。仿真器根据底盘位置引导双主控固件，车辆放大 10 倍。平地右转 180°，依次经过进弯、弯心和出弯，110 秒内过线。底盘中心横向偏差不超过 0.75 m，停车距终点不超过 1 m，过线后朝向偏差不超过 12°。',
-      'Select Run hairpin for Stackoma V6 at 10×. The simulator uses chassis pose to guide the two firmwares around a flat 180° right turn. Cross entry, apex, exit and finish within 110 s. Keep the chassis centre within 0.75 m of the path. Stop within 1 m of the finish and stay within 12° of the exit heading after crossing.');
+      '用 Stackoma V6 选「平地发卡弯」，点「跑单项」。仿真器根据底盘位置引导双主控固件，车辆放大 10 倍。平地右转 180°，依次经过进弯、弯心和出弯，110 秒内过线。底盘中心横向偏差不超过 0.75 m，停车距终点不超过 1 m，过线后朝向偏差不超过 12°。',
+      'Select Flat hairpin and Run test for Stackoma V6 at 10×. The simulator uses chassis pose to guide the two firmwares around a flat 180° right turn. Cross entry, apex, exit and finish within 110 s. Keep the chassis centre within 0.75 m of the path. Stop within 1 m of the finish and stay within 12° of the exit heading after crossing.');
     const delta=plannedCourseChanges(current,selectedId,tr);
     difference.hidden=!delta.length;
     changes.replaceChildren(create('summary',tr('将调整 '+delta.length+' 项条件',delta.length+' changes to review')),
@@ -148,6 +164,8 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     locate.disabled=busy||!selected.view;
     activate.disabled=busy||guided||recording||timeline||!selected.zone||
       (active?!onReset||!ready:phase==='running'||phase==='loading');
+    guidedTest.hidden=!showPicker||!selected.guidedRun;
+    guidedTest.disabled=busy||guided||timeline||recording;
     trials.disabled=busy||(!active&&!recording);
     browse.disabled=category.disabled=scenario.disabled=keep.disabled=busy;
     activate.textContent=active?phase==='running'?tr('暂停并回到起点','Pause and return'):tr('回到起点','Return to start')
@@ -217,6 +235,10 @@ export function mountGroundCourse({container,create,button,tr,onView,onSelect,on
     markView(id){
       if(previewId===id)return;
       previewId=id;refresh();
+    },
+    setTestPicker(visible){
+      showPicker=visible&&!!onPickTest;
+      guidedTest.hidden=!showPicker||!selected?.guidedRun;
     },
     getSelection:()=>selected,
     state:()=>({selectedId:selected?.id??null,previewId,activeId}),

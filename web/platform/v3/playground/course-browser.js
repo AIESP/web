@@ -1,3 +1,4 @@
+import {roadScenarioIds} from '../examples/stackoma-v6/road-run-ids.js';
 import {courseMap} from './course-map.js';
 import {courseScenarioGroups,matchingCourseTests,resolveCourseScenario} from './scenario-catalog.js';
 
@@ -79,7 +80,9 @@ export function openCourseBrowser({doc,preset,selectedId,activeId,tr,create,butt
   query.setAttribute('aria-label',tr('搜索测试项目','Search tests'));
   const category=create('select');category.setAttribute('aria-label',tr('按项目类别筛选','Filter tests by category'));
   const option=(value,label)=>{const node=create('option',label);node.value=value;return node;};
-  category.append(option('',tr('全部类别','All categories')),...courseScenarioGroups(preset).map(group=>option(group.id,tr(...group.name))));
+  category.append(option('',tr('全部类别','All categories')));
+  if(preset.id==='ground')category.append(option('road-series',tr('道路联测','Road tests')+' · '+roadScenarioIds.length));
+  category.append(...courseScenarioGroups(preset).map(group=>option(group.id,tr(...group.name))));
   const scope=create('select');
   scope.setAttribute('aria-label',tr('按地图区域筛选','Filter by map area'));
   const numbers=new Map(preset.zones.map(({id},i)=>[id,String(i+1).padStart(2,'0')]));
@@ -166,6 +169,10 @@ export function openCourseBrowser({doc,preset,selectedId,activeId,tr,create,butt
       card.dataset.scenarioId=candidate.id;
       const text=create('span'),name=create('strong',tr(...candidate.name));
       text.append(name,create('small',label(candidate.zoneId)));
+      if(candidate.guidedRun?.series){
+        const n=roadScenarioIds.indexOf(candidate.id)+1;
+        text.append(create('em',tr('道路联测','Road tests')+' '+n+'/'+roadScenarioIds.length+' · '+candidate.guidedRun.vehicleScale+'× '));
+      }
       if(candidate.id===activeId){
         text.append(create('em',tr('已设起点','Start set')));
       }
@@ -182,7 +189,9 @@ export function openCourseBrowser({doc,preset,selectedId,activeId,tr,create,butt
   }
 
   function filter(preferredId){
-    found=matchingCourseTests(preset,{category:category.value,zoneId:scope.value,query:query.value});
+    const series=category.value==='road-series';
+    found=matchingCourseTests(preset,{category:series?'':category.value,zoneId:scope.value,query:query.value});
+    if(series)found=roadScenarioIds.map(id=>found.find(item=>item.id===id)).filter(Boolean);
     const index=found.findIndex(entry=>entry.id===preferredId);
     page=Math.floor(Math.max(0,index)/pageSize);
     fill(preferredId);

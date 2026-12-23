@@ -34,7 +34,8 @@ test('the flat hairpin is a separate solid pad with unobstructed launch, smooth 
   for(const id of ['hairpin','mountain-hairpin-meeting']){
     const mountain=resolveGroundScenario(id,ground);
     assert.equal(mountain.zoneId,'hairpin');
-    assert(!mountain.guidedRun);
+    if(id==='hairpin')assert.deepEqual(mountain.guidedRun.args,{scenarioId:'hairpin'});
+    else assert(!mountain.guidedRun,'The meeting task needs oncoming traffic and remains separate.');
     assert.notDeepEqual(mountain.spawn.positionM,item.spawn.positionM);
   }
   const pad=ground.objects.find(o=>o.id==='hairpin-apron'),marks=hairpinMarkings();
