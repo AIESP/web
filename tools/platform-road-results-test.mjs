@@ -1,0 +1,157 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {confirmedLap,isRoadTest,lapEvidence,lapModelNote,lapProblem,lapReadings,lapTitle,roadRows}
+  from '../web/platform/v3/playground/lap-result.js';
+import {roadReport} from '../web/platform/v3/examples/stackoma-v6/road-ui.js';
+
+const zh=(a,b)=>a,en=(a,b)=>b;
+// Synthetic receipts exercise the reader, not simulated driving or firmware.
+function fixture(){
+  const cases=[
+    ['hairpin',['entry','apex','exit'],{rollbackM:0,holdS:1.1,climbM:4.54,turnDeg:179.4},
+      {maxRollbackM:.25,minClimbM:4.3,holdS:1}],
+    ['s-bend',['right-bend','left-bend','final-right'],{envelope:'wheel-poses',minLaneClearanceM:.08,peakLeftDeg:17,peakRightDeg:22},
+      {minLaneClearanceM:0}],
+    ['double-lane-change',['entry','avoid','hold','return'],{envelope:'wheel-poses',minLaneClearanceM:.12,minConeClearanceM:.27,maxShiftM:3.45,returnErrorM:.1},
+      {minLaneClearanceM:0,minConeClearanceM:0,minShiftM:3.05,maxReturnErrorM:.45}],
+    ['grade-control',['launch','climb','upper'],{rollbackM:.016,holdS:1.2,climbM:.6},
+      {maxRollbackM:.25,minClimbM:.54,holdS:1}],
+    ['lead-braking',['approach','following'],{triggerSpeedMps:1.17,collision:false,leadStopped:true,minGapM:.54,
+      triggerGapM:1.12,leadSpeedMps:.48,leadTravelM:4.42,stopCommandDelayS:.07,stoppingTimeS:.80,
+      stoppingGapM:.55,brakingDistanceM:.32,reactionTimeS:.22},
+      {minTriggerSpeedMps:.65,maxReactionTimeS:.75,maxBrakingDistanceM:1.25,minGapM:.25,maxStoppingGapM:2}],
+  ];
+  const results=cases.map(([scenarioId,ids,metrics,limits],i)=>({
+    scenarioId,stage:'passed',passed:true,active:false,trialId:1+i,vehicleScale:10,driveIssued:true,
+    stopped:true,wheelStopConfirmed:true,simulationPaused:true,reason:null,crossed:true,progress:1,
+    samples:123,lapTimeS:22,lapDistanceM:20,nativeLapDistanceM:2,totalSimTimeS:24,totalCourseDistanceM:20.2,
+    nativeTotalDistanceM:2.02,stationM:20.2,routeLengthM:20,maxErrorM:.15,maxAllowedErrorM:.45,
+    headingErrorDeg:-1.25,headingToleranceDeg:8,fromFinishM:.2,finishToleranceM:i===4?null:1,
+    speedMps:.015,maxTimeS:100,metrics,limits,gateCount:ids.length,checkpoints:ids.length,
+    gates:ids.map((id,j)=>({id,stationM:3+j*4,elapsedS:3+j*4,offsetM:-.03,speedMps:1.03})),
+  }));
+  return {scenarioId:'road-series',stage:'passed',active:false,transition:'reset-start',caseCount:5,caseIndex:4,
+    scenarioIds:results.map(r=>r.scenarioId),currentScenarioId:results.at(-1).scenarioId,currentResult:results.at(-1),
+    results,totalSimTimeS:120,totalCourseDistanceM:101,nativeTotalDistanceM:10.1,samples:615,progress:1,passed:true,
+    stopped:true,wheelStopConfirmed:true,simulationPaused:true};
+}
+
+test('readiness names the actual UI actions and keeps mountain and flat hairpins distinct',()=>{
+  const idle=scenarioId=>({stage:'idle',canStart:true,plannedOnStart:{scenarioId}});
+  assert.equal(lapTitle(idle('hairpin'),zh),'山地发卡弯');
+  assert.equal(lapTitle(idle('hairpin-turn'),zh),'平地发卡弯');
+  assert(!isRoadTest(idle('hairpin-turn')));
+  assert(isRoadTest(idle('road-series')));
+  assert.match(lapEvidence(idle('road-series'),zh)[0],/道路联测.*5.*重新定位/);
+  assert.match(lapEvidence(idle('hairpin'),en)[0],/Mountain hairpin → Run test/);
+  assert.match(lapEvidence(idle('hairpin-turn'),en)[0],/Flat hairpin → Run test/);
+  assert.match(lapModelNote({...idle('grade-control'),canStart:false,block:'old-firmware'},false),/PARK.*CLIMB/);
+  assert.equal(roadReport(idle('road-series')),null);
+});
+
+test('a complete series reports only its own stop, gates and simulated measurements',()=>{
+  const s=fixture();
+  assert(confirmedLap(s));
+  assert(s.results.every(confirmedLap));
+  const rows=roadRows(s,zh);
+  assert.deepEqual(rows.map(r=>r.scenarioId),s.scenarioIds);
+  assert(rows.every(r=>r.outcome==='passed'));
+  assert.match(rows[0].detail,/爬升 4.54 m.*回转角 179.4°/);
+  assert.match(rows[4].detail,/制动响应 0.22 s.*停车净距 0.55 m/);
+  assert.match(lapReadings(s,en).flat().join(' '),/Total sim time 120.00 s.*Total course distance 101.00 m/);
+  assert.match(lapReadings(s.results[4],en).flat().join(' '),/Trigger speed 1.17 m\/s.*Time to trigger/);
+  assert(!lapReadings(s.results[4],en).flat().join(' ').includes('From finish'));
+  assert.match(lapModelNote(s,true),/5\/5 项通过/);
+  assert.match(lapModelNote(s,false),/Wheel stop verified/);
+  const report=roadReport({...s,firmware:{private:true},project:{private:true}});
+  assert.equal(report.passedCount,5);
+  assert.equal(report.transition,'reset-start');
+  assert.deepEqual(report.results.at(-1).gates,s.results.at(-1).gates);
+  assert.equal(report.results.at(-1).lapEndpoint,'brake-trigger');
+  assert.equal(report.results[0].lapEndpoint,'finish-line');
+  assert(!JSON.stringify(report).includes('private'));
+});
+
+test('no missing, duplicated, stale, contradictory or out-of-range evidence can certify the series',()=>{
+  for(const change of [
+    s=>s.results.pop(),s=>s.results.reverse(),s=>s.scenarioIds.reverse(),s=>s.results[1].trialId=1,
+    s=>s.currentScenarioId='hairpin',s=>s.currentResult=null,s=>s.currentResult={...s.currentResult,stage:'interrupted'},
+    s=>s.transition=null,s=>s.active=true,s=>s.caseIndex=1,s=>s.totalCourseDistanceM+=20,s=>s.samples--,
+    s=>s.results[0].wheelStopConfirmed=false,s=>s.results[1].simulationPaused=false,s=>s.results[2].crossed=false,
+    s=>s.results[3].speedMps=.2,s=>s.results[3].driveIssued=false,s=>s.results[4].reason='cancelled',
+    s=>s.results[0].metrics.turnDeg=90,s=>s.results[0].metrics.holdS=.8,s=>s.results[0].metrics.climbM=0,
+    s=>s.results[1].gates.reverse(),s=>s.results[1].gates[1].offsetM=null,s=>s.results[1].gates[2].elapsedS=1,
+    s=>s.results[1].metrics.envelope='chassis-box',s=>s.results[2].metrics.envelope=null,
+    s=>s.results[1].metrics.minLaneClearanceM=0,s=>s.results[1].maxErrorM=.5,s=>s.results[2].metrics.minConeClearanceM=-.1,
+    s=>s.results[2].metrics.maxShiftM=1,s=>s.results[2].metrics.returnErrorM=.5,s=>s.results[2].gates[3].id='wrong',
+    s=>s.results[3].metrics.rollbackM=.3,s=>s.results[3].fromFinishM=1.2,s=>s.results[3].headingErrorDeg=null,
+    s=>s.results[4].metrics.collision=true,s=>s.results[4].metrics.leadStopped=false,s=>s.results[4].metrics.stoppingGapM=2.1,
+    s=>s.results[4].metrics.stopCommandDelayS=.4,s=>s.results[4].metrics.leadTravelM=0,
+    s=>s.results[4].metrics.reactionTimeS=1,s=>s.results[4].metrics.brakingDistanceM=0,s=>s.results[4].limits=null,
+  ]){
+    const s=fixture();change(s);
+    assert(!confirmedLap(s),String(change));
+    assert.deepEqual(lapReadings(s,zh),[]);
+    assert(!roadReport(s)?.passed);
+  }
+});
+
+test('during motion and an interrupted drive, previous outcomes and skipped roads stay distinct',()=>{
+  const s=fixture();
+  const current={...s.results[1],active:true,stage:'driving',passed:false,progress:.5,crossed:false,
+    wheelStopConfirmed:false,stopped:false,simulationPaused:false};
+  Object.assign(s,{active:true,stage:'driving',passed:false,caseIndex:1,currentScenarioId:'s-bend',currentResult:current,
+    progress:.3,results:s.results.slice(0,1),stopped:false,wheelStopConfirmed:false,simulationPaused:false});
+  const outcomes=()=>roadRows(s,en).map(row=>row.outcome);
+  assert.deepEqual(outcomes(),['passed','running','pending','pending','pending']);
+  assert.match(lapModelNote(s,true),/2\/5 连续 S 弯/);
+  assert.equal(roadReport(s),null);
+  Object.assign(current,{active:false,stage:'interrupted',reason:'cancelled',stopped:true,wheelStopConfirmed:true,simulationPaused:true});
+  Object.assign(s,{active:false,stage:'interrupted',reason:'cancelled',stopped:true,wheelStopConfirmed:true,simulationPaused:true});
+  s.results.push(current);
+  assert(!confirmedLap(s));
+  assert.deepEqual(outcomes(),['passed','interrupted','skipped','skipped','skipped']);
+  assert.deepEqual(roadReport(s).results.map(r=>r.outcome),outcomes());
+  assert.match(lapEvidence(s,zh).join(' '),/已中止.*1\/5 项通过.*未执行/);
+  assert(!lapEvidence(s,zh).join(' ').includes('0.08 m'));
+  Object.assign(s,{stage:'failed',reason:'lane-departure'});
+  Object.assign(current,{stage:'failed',reason:'lane-departure'});
+  assert.equal(outcomes()[1],'failed');
+  assert.match(lapProblem(s,en),/left the lane/);
+  assert.equal(roadReport(s).results[1].reason,'lane-departure');
+  assert.equal(roadReport(s).results[2].metrics,undefined);
+  Object.assign(s,{driveIssued:true,stopped:false,wheelStopConfirmed:false});
+  Object.assign(current,{driveIssued:false,stopped:false,wheelStopConfirmed:false});
+  assert.match(lapProblem(s,zh),/起点.*未发车/);
+  assert(!lapProblem(s,en).includes('Check that the chassis stopped'));
+});
+
+test('cancelling between starts preserves the finished trial without certifying the next one',()=>{
+  const s=fixture();
+  s.results=s.results.slice(0,1);
+  Object.assign(s,{passed:false,stage:'switching',active:true,caseIndex:0,currentResult:s.results[0],currentScenarioId:'hairpin'});
+  assert.deepEqual(roadRows(s,en).map(r=>r.outcome),['passed','pending','pending','pending','pending']);
+  Object.assign(s,{stage:'interrupted',active:false,reason:'cancelled'});
+  const report=roadReport(s);
+  assert(!report.passed);
+  assert.equal(report.passedCount,1);
+  assert.equal(report.outcome,'interrupted');
+  assert.match(lapProblem(s,en),/before the next start/);
+  assert.deepEqual(report.results.map(r=>r.outcome),['passed','skipped','skipped','skipped','skipped']);
+  assert(!report.results[1].trialId);
+});
+
+test('mixed-scale tests retain the measured native totals and wheel-based clearance',()=>{
+  const s=fixture(),row=s.results[2];
+  s.vehicleScale=null;
+  row.vehicleScale=9;row.nativeLapDistanceM=2.2222;row.nativeTotalDistanceM=2.2444;
+  s.vehicleScales=Object.fromEntries(s.results.map(r=>[r.scenarioId,r.vehicleScale]));
+  s.nativeTotalDistanceM=10.3244;
+  assert(confirmedLap(s));
+  assert.match(lapEvidence(s,zh).join(' '),/麋鹿双移线 · 9×/);
+  assert.match(lapReadings(s,en).flat().join(' '),/Total native distance 10.324 m/);
+  assert.equal(roadReport(s).results[2].vehicleScale,9);
+  assert.equal(roadReport(s).nativeTotalDistanceM,10.3244);
+  s.vehicleScales['double-lane-change']=10;
+  assert(!confirmedLap(s));
+});

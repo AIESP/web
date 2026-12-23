@@ -22,7 +22,8 @@ async page=>{
   check(new URL(demo).searchParams.get('demo')==='stackoma-hairpin'&&!new URL(demo).hash,'Independent demo link');
   try{
     await page.locator('[data-workspace="simulate"]').click();
-    await page.locator('.v3-lap-invite button[data-route="hairpin-turn"]').click();
+    await page.locator('.v3-lap-invite .v3-road-chooser').selectOption('hairpin-turn');
+    await page.locator('.v3-lap-invite .v3-road-start').click();
     await wait(['driving','failed','interrupted']);
     const live=await status();
     check(live.stage==='driving'&&live.scenarioId===route.scenarioId&&live.currentCourse.vehicleScale===10,'Started: '+live.reason);

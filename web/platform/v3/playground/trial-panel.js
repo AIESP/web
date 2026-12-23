@@ -1,4 +1,5 @@
-import {lapProblem} from './lap-result.js';
+import {confirmedLap,isRoadTest,lapProblem,lapTitle} from './lap-result.js';
+import {gateName,roadMeasurements} from '../examples/stackoma-v6/road-ui-results.js';
 import {createVehicleReadouts} from './trial-readouts.js';
 import {TRIAL_METRICS,trialCsv,validateTrialRule} from './trial.js';
 
@@ -136,6 +137,7 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
     const info=context(),data=trials.status(),active=data.current;
     const previous=data.history;
     readouts.render(info,active?null:data.latest);
+    if(active)selectedId=null;
     const run=active??previous.find(row=>row.id===selectedId)??previous[0];
     if(active||!run)showManual=false;
     const guided=run?.context.measurement==='guided-lap';
@@ -197,6 +199,19 @@ export function mountTrialPanel({container,create,button,tr,trials,context,execu
     draw(run);
     if(guided){
       const a=run.assessment;
+      if(isRoadTest(a)){
+        const outcome=run.outcome==='passed'&&!confirmedLap(a)?'failed':run.outcome;
+        verdict.dataset.outcome=outcome;
+        verdict.textContent=[lapTitle(a,tr),outcomes[outcome],tr('设备速度曲线 (m/s)','Device speed (m/s)')].join(' · ');
+        const measured=roadMeasurements(a,tr).map(([caption,value])=>caption+' '+value);
+        const gates=(a.gates??[]).map(g=>gateName(g.id,a.scenarioId,tr)+' '+format(g.elapsedS)+' s');
+        summary.textContent=[outcome!=='passed'&&lapProblem(a,tr),...measured,...gates,
+          a.stopped&&a.wheelStopConfirmed&&tr('四轮停稳','Wheel stop verified'),
+          run.samples+tr(' 个样本',' samples'),tr('场地 ','Course ')+a.vehicleScale+'×',
+          tr('仿真器根据底盘位姿引导转向。JSON 含双主控固件摘要与判定条件。',
+            'Steering uses simulated chassis pose. JSON includes both firmware hashes and test criteria.')].filter(Boolean).join(' · ');
+        return;
+      }
       const timings=Number.isFinite(a?.lapTimeS)?tr('过线 ',a.scenarioId==='hairpin-turn'?'Finish ':'Lap ')+a.lapTimeS+' s · ':'';
       summary.textContent=timings+run.samples+tr(' 个样本 · 以底盘的位置反馈引导转向，记录两块主控的固件摘要。',' samples · Steering uses chassis pose feedback. The record includes both firmware hashes.');
       if(a?.scenarioId==='hairpin-turn'){

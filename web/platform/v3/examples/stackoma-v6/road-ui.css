@@ -1,0 +1,92 @@
+/* The same controls move from the course picker to the drive strip. */
+.v3-road-invite.v3-lap-invite { flex-wrap:wrap; gap:10px 16px; }
+.v3-road-invite>div:first-child { flex:1 1 285px; text-wrap:balance; }
+.v3-road-options,.v3-road-invite>.v3-road-options,.v3-road-single {
+  display:flex; align-items:stretch; gap:6px; flex-wrap:wrap; min-width:0; max-width:100%;
+}
+.v3-road-invite>.v3-road-options { flex:0 1 auto; }
+.v3-drive-bar .v3-drive-actions:has(.v3-road-options) { min-width:0; max-width:100%; }
+.v3-road-options .v3-button { white-space:nowrap; min-width:0; }
+.v3-road-options .v3-road-launch { font-weight:600; }
+.v3-road-single { gap:0; flex-wrap:nowrap; }
+.v3-road-chooser {
+  width:128px; max-width:100%; min-height:32px; min-width:0; flex:1 1 auto; height:auto;
+  padding:5px 22px 5px 8px; color:var(--ink); font-size:12px; border:1px solid var(--line);
+  border-radius:6px 0 0 6px; background-color:var(--panel,#fff); text-overflow:ellipsis;
+}
+.v3-road-chooser:lang(en) { width:172px; }
+.v3-road-options .v3-road-start { border-radius:0 6px 6px 0; margin-inline-start:-1px; flex:none; }
+.v3-road-options :focus-visible { z-index:1; }
+.v3-lap-panel.v3-road-panel { flex-wrap:wrap; gap:6px 12px; }
+.v3-road-progress { flex:1 1 235px; display:grid; gap:4px; min-width:0; overflow-wrap:anywhere; line-height:1.4; }
+.v3-road-progress strong { font-size:13px; color:var(--green-dark); line-height:1.4; }
+.v3-road-panel[data-phase=failed] .v3-road-progress strong,.v3-road-row[data-outcome=failed] b { color:var(--error,#a13a2d); }
+.v3-road-panel[data-phase=interrupted] .v3-road-progress strong,.v3-road-row[data-outcome=interrupted] b { color:var(--orange,#995518); }
+.v3-road-line,.v3-road-row span,.v3-road-limits,.v3-road-review p { font-size:11px; color:var(--secondary,#4d6054); }
+.v3-road-panel .v3-lap-actions { margin-left:auto; }
+.v3-road-meter { display:flex; gap:3px; }
+.v3-road-meter span { flex:1; height:4px; background:var(--line); border-radius:2px; overflow:hidden; }
+.v3-road-meter span[data-outcome=running]::before { display:block; content:''; background:var(--green); height:100%; width:var(--part,0%); }
+.v3-road-meter span[data-outcome=passed] { background:var(--green); }
+.v3-road-meter span[data-outcome=failed] { background:var(--error,#a13a2d); }
+.v3-road-meter span[data-outcome=interrupted] { background:var(--orange,#995518); }
+.v3-road-review { flex:1 0 100%; min-width:0; max-height:min(27dvh,260px); overflow:auto; overscroll-behavior:contain; }
+.v3-road-review p { line-height:1.45; margin:6px 0 2px; }
+.v3-road-row { border-top:1px solid var(--line); }
+.v3-road-row>summary,div.v3-road-row>div {
+  display:grid; grid-template-columns:12px clamp(130px,25%,230px) clamp(78px,15%,120px) minmax(0,1fr);
+  align-items:baseline; gap:2px 6px; padding:6px 3px; line-height:1.4; overflow-wrap:anywhere;
+}
+.v3-road-row>summary { list-style:none; cursor:pointer; }
+.v3-road-row>summary::-webkit-details-marker { display:none; }
+.v3-road-row>summary::before,div.v3-road-row>div::before { content:''; }
+.v3-road-row>summary::before {
+  align-self:center; width:6px; height:6px; border:solid currentColor; border-width:1px 1px 0 0;
+  transform:rotate(45deg); color:var(--green-dark);
+}
+.v3-road-row[open]>summary::before { transform:rotate(135deg); }
+.v3-road-row[open][data-outcome=passed]>summary span { display:none; }
+.v3-road-row>summary:hover,.v3-road-row[open]>summary { background:var(--hover,#edf4ef); }
+.v3-road-row>summary:focus-visible { outline-offset:-2px; }
+.v3-road-row b { font-weight:600; color:var(--muted); }
+.v3-road-row:is([data-outcome=passed],[data-outcome=running]) b,.v3-road-proof { color:var(--green-dark); }
+.v3-road-measures { display:flex; align-items:start; gap:8px 20px; flex-wrap:wrap; padding:8px; background:var(--panel,#fff); line-height:1.5; }
+.v3-road-measures dl { flex:1 1 310px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(96px,100%),1fr)); gap:4px 9px; margin:0; }
+.v3-road-measures dd { margin:0; font-weight:600; }
+.v3-road-measures table { flex:1 1 325px; border-collapse:collapse; font-size:11px; line-height:1.6; }
+.v3-road-measures :is(td,th) { text-align:right; padding:1px 2px; font-variant-numeric:tabular-nums; }
+.v3-road-measures :is(td,th):first-child { text-align:left; }
+.v3-road-measures dt,.v3-road-measures thead th { color:var(--muted); font-size:11px; font-weight:normal; }
+.v3-road-proof,.v3-road-limits { flex-basis:100%; font-size:11px; }
+@container venue (max-width:650px) {
+  .v3-road-invite>.v3-road-options { flex:1 1 100%; }
+  .v3-road-invite .v3-road-single { flex:1 1 175px; }
+  .v3-road-invite .v3-road-single:lang(en) { flex-basis:236px; }
+}
+@container drive (max-width:520px) {
+  .v3-lap-panel.v3-road-panel[data-active=true] {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 7px; align-items:center;
+  }
+  .v3-road-panel[data-active=true] .v3-road-progress { display:contents; }
+  .v3-road-panel[data-active=true] .v3-road-title { grid-area:1/1; font-size:12px; }
+  .v3-road-panel[data-active=true] .v3-road-meter { grid-area:2/1; }
+  .v3-road-panel[data-active=true] .v3-lap-actions { grid-area:1/2/3/3; }
+  .v3-road-panel[data-active=true] .v3-road-line,.v3-road-panel[data-active=true] .v3-road-review { grid-column:1/-1; }
+  .v3-road-panel[data-active=true] .v3-road-line { line-height:1.4; }
+  .v3-road-panel .v3-road-review { max-height:min(21dvh,200px); }
+  .v3-road-row>summary,div.v3-road-row>div { grid-template-columns:12px minmax(0,1fr) auto; }
+  .v3-road-row span { grid-column:2/-1; }
+  .v3-road-row span:empty { display:none; }
+  .v3-road-options { gap:4px; }
+  .v3-road-chooser { width:112px; font-size:11px; }
+  .v3-road-panel .v3-lap-actions button { padding-inline:6px; font-size:11px; }
+  .v3-road-measures { padding:6px 3px; }
+}
+@container drive (max-width:385px) {
+  .v3-road-panel[data-active=true] .v3-road-review-toggle { font-size:10px; padding-inline:4px; }
+  .v3-road-panel[data-phase=paused] .v3-road-review-toggle[aria-expanded=false] { display:none; }
+}
+@media (pointer:coarse) {
+  .v3-road-options :is(button,select),.v3-road-panel .v3-lap-actions button { min-height:40px; }
+  .v3-road-row>summary { min-height:38px; align-content:center; }
+}
